@@ -1,0 +1,165 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "market-data-platform"
+version = "0.1.0"
+description = "국내 주식 시세 레이크하우스 — 한국투자증권 Open API 조회 전용"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+
+dependencies = [
+    "httpx>=0.27",  # 국내 주식 접속 창구 (src/mdp/kis/client.py)
+    "websockets>=13",  # 국내 주식 실시간 체결 (src/mdp/stream/kis_produce.py)
+    "tzdata>=2024.1; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+# 레이크하우스 파이프라인(src/mdp) — 실행 기록 PostgreSQL 접속
+lake = [
+    "psycopg[binary]>=3.2",
+    "duckdb>=2.0,<3",  # 조회 층(src/mdp/query) — Delta 표를 Spark 없이 SQL 로
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "mypy>=1.10",
+    "ruff>=0.6",
+    "import-linter>=2.0",
+    # 실행 기록(src/mdp/runlog) 시험 · 타입 검사에 필요 — CI 는 dev 만 설치한다
+    "psycopg[binary]>=3.2",
+    "duckdb>=2.0,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mdp"]
+
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# 문서의 코드 블록은 의사코드가 섞여 있으므로 포맷 대상에서 제외한다.
+extend-exclude = [
+    "docs",
+    "*.md",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "W",    # warnings
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "C4",   # comprehensions
+    "DTZ",  # naive datetime 금지 (AGENTS.md §3.1)
+    "T20",  # print 금지 (AGENTS.md §4)
+    "SIM",  # simplify
+    "RET",  # return
+    "PTH",  # pathlib
+    "RUF",
+]
+ignore = [
+    "RUF001",  # 한글 주석의 전각 문자 오탐
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]
+# 실행 스크립트는 콘솔 출력이 본래 목적이다.
+"scripts/**" = ["T20"]
+# PySpark 관례 `from pyspark.sql import functions as F` 를 따른다.
+"src/mdp/silver/**" = ["N812"]
+"src/mdp/gold/**" = ["N812"]
+"src/mdp/spark/**" = ["N812"]
+"src/mdp/stream/**" = ["N812"]
+"src/mdp/reconcile/**" = ["N812"]
+"src/mdp/sample/**" = ["T201"]   # 사람이 읽는 시연 진행 · 확인표를 찍는다
+"tests/mdp/spark/**" = ["N812"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mdp"]
+
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+warn_no_return = true
+show_error_codes = true
+files = ["src", "tests"]
+
+# pyspark · delta · confluent_kafka · websockets 는 Spark 이미지(docker/spark) 안에만 있다 —
+# 호스트 mypy 는 타입 정보 없이 지나간다.
+[[tool.mypy.overrides]]
+module = ["pyspark.*", "delta.*", "confluent_kafka.*", "websockets.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "scripts.*"
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: 오래 걸리는 테스트",
+    "postgres: 로컬 PostgreSQL 이 있어야 도는 시험 (MDP_TEST_PG_DSN 없으면 건너뜀)",
+]
+
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["src/mdp"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
+
+
+# ---------------------------------------------------------------- import-linter
+# 층 경계를 CI 에서 지킨다 — 원천 접속 창구는 레이크를 모르고, 읽는 쪽(조회 · 화면 · 복사)은 Spark 로
+# 쓰는 쪽을 끌어오지 않는다(ADR 0003: Spark 가 쓰고 DuckDB 가 읽는다).
+[tool.importlinter]
+root_package = "mdp"
+
+[[tool.importlinter.contracts]]
+name = "접속 창구(kis)는 레이크 층을 import 하지 않는다"
+type = "forbidden"
+source_modules = ["mdp.kis"]
+forbidden_modules = [
+    "mdp.bronze",
+    "mdp.silver",
+    "mdp.gold",
+    "mdp.stream",
+    "mdp.reconcile",
+    "mdp.query",
+    "mdp.ui",
+    "mdp.serve",
+]
+
+[[tool.importlinter.contracts]]
+name = "읽는 층(query · ui · serve)은 Spark 로 쓰는 층을 import 하지 않는다"
+type = "forbidden"
+source_modules = ["mdp.query", "mdp.ui", "mdp.serve"]
+forbidden_modules = ["mdp.silver", "mdp.gold", "mdp.stream", "mdp.reconcile"]
