@@ -1,0 +1,4 @@
+title = "Market Data Platform gitleaks"
+
+[extend]
+useDefault = true
