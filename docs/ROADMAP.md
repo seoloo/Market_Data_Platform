@@ -52,24 +52,15 @@ git 이력에만 있다.
   시험 4,528 → 3,597). 2026-12-19 에는 남은 연구 코드 · 코인 원천까지 뺐다 — 지금 코드는 `src/mdp` 하나다.
 - 옛 운영 기록(`PROGRESS.md` · `docs/BRIEFING_FOR_LLM.md` · `docs/current/` · 진행 기록 보관본 · 리팩토링 계획)은
   실제 입금액 같은 개인 금융 정보가 있어 뺐다(2026-10-24 사용자 결정).
-- git 이력에는 지운 실주문 코드 · 연구 기록 · 코인 원천 · 개인 정보가 남아 있다. 2026-12-19 현재 저장소는 공개
-  상태라 이력도 보인다 → **이력 없는 공개용 브랜치**를 새 저장소로 옮길지는 사용자 결정(아래 '공개용 브랜치').
+- 2026-12-19 에 이력을 새로 시작한 공개 저장소(`seoloo/Market_Data_Platform`)로 옮겼다 → 아래 '공개 저장소 이력'.
 
-## 공개용 브랜치
+## 공개 저장소 이력
 
-공개는 **이력 없는 브랜치**로 한다(2026-10-24 사용자 결정 — git 이력에 남은 지운 실주문 코드 · 옛 운영 기록 ·
-개인 경로를 공개본에 넣지 않으려고). 지금 저장소의 이력은 그대로 두고(강제 push 없음), 공개할 때 새 공개 저장소에
-이 브랜치 하나만 올린다.
-
-```bash
-# 공개 직전에 다시 만든다 — 작업 브랜치의 지금 파일 그대로, 부모 없는 커밋 하나
-git branch -f public "$(git commit-tree "$(git rev-parse HEAD^{tree})" -m "Market Data Platform — 공개용 첫 커밋 (이력 없음)")"
-git log public --oneline        # 한 줄이어야 한다
-```
+✅ 2026-12-19 — 지운 실주문 코드 · 옛 운영 기록 · 개인 경로가 이력에 남지 않도록, 이력을 새로 시작한 공개 저장소로
+옮겼다(2026-10-24 사용자 결정의 실행). 파일 내용은 그대로이고, 이력은 2026-12-19 에 단계별로 나눈 커밋 14 개다.
 
 - 올리기 전 확인: gitleaks 로 그 파일들을 검사(2026-10-24 '유출 없음'), 개인 이름 · 경로 0, 지운 파일 없음.
-- 커밋 작성자 이메일은 git 설정 그대로 공개된다 — GitHub 의 noreply 주소로 할지 공개 전에 사용자가 정한다(확인 필요).
-- 공개 저장소 만들기 · push · 공개 전환은 사용자 확인 뒤(절대 규칙 2). 그 뒤 C-4 보호 규칙을 건다.
+- 공개 전환 · push 는 사용자 확인 뒤에만 한다(절대 규칙 2). 다음은 C-4 보호 규칙이다.
 
 ## CI 다듬기
 
@@ -83,12 +74,12 @@ git log public --oneline        # 한 줄이어야 한다
 | C-1 | 옛 코드의 CI 실패 정리 — 대부분은 6-3(실거래 코드 걷어 내기)에서 파일째 사라진다. 남는 연구 스크립트는 고치거나 검사 대상에서 뺀다(연구 숫자 · 결론은 바꾸지 않음) | ✅ 2026-10-24 · CI 조건(파이썬 3.11 · 리눅스)에서 6 단계 모두 통과 — mypy 23 → 0 (형 표기 · 시험만 고침), 3.11 에서 못 읽던 연구 시험 4 모듈은 실행 중 만들던 `array[int]` 형 별칭 2 곳을 글자로, ruff 16 · 서식 3 은 연구 스크립트 3 개를 검사에서 뺌(고치면 결과가 바뀔 수 있음), `reports/` 도 검사에서 뺌 |
 | C-2 | 로컬 CI 재현 스크립트를 저장소에 — push 전에 CI 와 같은 컨테이너에서 같은 단계를 돌린다 | ✅ `bash scripts/ci_local.sh` — `python:3.11-slim` 에 git 이 아는 파일만 넘겨 5 단계(2026-12-19 연구용 `leakage` 단계 뺌) |
 | C-3 | Spark 시험(`tests/mdp/spark`)도 CI 에서 — Spark 이미지 빌드 캐시로 시간을 줄인다 | 🟡 `.github/workflows/spark.yml` 작성 (파이프라인 · Spark 시험 · 이미지가 바뀔 때만, 이미지 층 캐시). GitHub 에서는 아직 안 돌려 봄 — Actions 사용 시간 한도 · main/PR 에서만 돈다 |
-| C-4 | `main` 보호 규칙 — PR 로만 합치고, 필수 검사(CI · Secrets) 통과해야 합치기 | ⏸ GitHub 무료 요금제의 비공개 저장소는 보호 규칙을 쓸 수 없다(API 403 'Upgrade to GitHub Pro or make this repository public', 2026-10-24 확인). 공개할 때 적용 — 아래 명령 |
+| C-4 | `main` 보호 규칙 — PR 로만 합치고, 필수 검사(CI · Secrets) 통과해야 합치기 | ⏸ 비공개 저장소는 무료 요금제에서 보호 규칙을 쓸 수 없었다(API 403 'Upgrade to GitHub Pro or make this repository public', 2026-10-24 확인). 2026-12-19 공개 저장소로 옮겨 이제 걸 수 있다 — 적용은 사용자 확인 뒤, 아래 명령 |
 
 - GitHub Actions 사용 시간이 모자라 2026-10-23 PR 검사가 시작도 못 했다("spending limit"). 초기화는 11/01 로 알고 있다.
-- C-4 를 공개 뒤 적용하는 명령 (필수 검사 = `check` · `gitleaks`, PR 로만 합치기, 강제 push 막기):
+- C-4 를 적용하는 명령 (필수 검사 = `check` · `gitleaks`, PR 로만 합치기, 강제 push 막기):
   `gh api -X PUT repos/<소유자>/<저장소>/branches/main/protection --input protection.json` — 내용은
   `{"required_status_checks": {"strict": true, "contexts": ["check", "gitleaks"]}, "enforce_admins": false,
   "required_pull_request_reviews": {"required_approving_review_count": 0}, "restrictions": null,
-  "allow_force_pushes": false, "allow_deletions": false}` (검사 이름은 공개 저장소에서 한 번 돈 뒤 확인 필요).
+  "allow_force_pushes": false, "allow_deletions": false}` (검사 이름은 새 저장소에서 한 번 돈 뒤 확인 필요).
 - PR 이 열려 있으면 그 브랜치에 push 할 때마다 CI 가 돈다 — 검사 시간을 아끼려면 합칠 준비가 됐을 때 PR 을 연다.
