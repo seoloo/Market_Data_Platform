@@ -1,0 +1,100 @@
+# Airflow 로 묶기 — 국내 주식 매일 흐름 (K-6)
+
+> 2026-12-19 · 손으로 차례대로 치던 명령(받기 3 · Silver · 검산 · Gold · 대사 · 복사 · 상태 화면)을 DAG
+> 하나로 묶었다. 이미 받아 둔 날(2026-10-26)로 DAG 를 끝까지 돌려 **작업 모두 성공(2 분 6 초)**, 만든 표가
+> 손으로 만든 결과와 **8 개 표 모두 행 단위로 같음**을 확인했다.
+> 코드: [`airflow/dags/mdp_kr_daily.py`](../airflow/dags/mdp_kr_daily.py) ·
+> [`src/mdp/orchestrate/`](../src/mdp/orchestrate)
+
+## 왜 필요한가
+
+명령마다 멱등이고 실행 기록도 남지만, **순서 · 실패 시 멈춤 · 다시 시도 · 매일 자동 실행**은 사람이 기억해야
+했다. 예를 들어 검산이 실패했는데 Gold 를 만들면 틀린 Silver 로 하루 봉이 만들어진다. Airflow 는 이 '사람의
+기억' 을 코드(DAG)로 옮긴다.
+
+## DAG
+
+```text
+bronze_holiday ─┐
+bronze_daily   ─┼─▶ silver ─▶ check ─▶ gold ─┬─▶ want_reconcile ─▶ reconcile ─┐
+bronze_minute  ─┘   (Spark)   (DuckDB)  (Spark) └─▶ serve ───────────────────────┴─▶ report
+                                       (want_reconcile 뒤: stream ─▶ reconcile)
+```
+
+| 작업 | 어디서 | 명령 |
+|---|---|---|
+| `bronze_holiday` · `bronze_daily` · `bronze_minute` | Airflow 컨테이너 | `python -m mdp.bronze.kis --kind … --start D --end D --require-all` |
+| `silver` | Spark 컨테이너 (DockerOperator) | `python -m mdp.silver.kr_stocks` |
+| `check` | Airflow 컨테이너 | `python -m mdp.query.check_kr` — 실패하면 아래로 가지 않음 |
+| `gold` | Spark 컨테이너 | `python -m mdp.gold.kr_stocks` |
+| `want_reconcile` → `stream` | Spark · compose 네트워크 | `python -m mdp.stream.kis_bars --trigger available-now --finalize-date D` |
+| `reconcile` | Spark 컨테이너 | `python -m mdp.reconcile.kis_daily --date D` (스트림 봉 ↔ 배치 분봉) |
+| `serve` | Airflow 컨테이너 | `python -m mdp.serve.kr_daily` (PostgreSQL 복사 · 체크섬) |
+| `report` | Airflow 컨테이너 | `python -m mdp.ui.report` ([상태 화면](STATUS_PAGE.md)) |
+
+- **평소와 같은 명령을 부른다.** Airflow 전용 처리 코드는 없다. Airflow 는 순서 · 다시 시도 · 기록만 맡고,
+  계산은 이미 시험한 명령이 한다. 그래서 DAG 로 만든 표와 손으로 만든 표가 같은 코드에서 나온다.
+- **다시 시도가 안전한 이유**: 각 명령이 멱등이다(받기는 받은 목록으로 건너뜀, Silver · Gold 는 표를 통째로
+  다시 씀, 대사는 그날 칸만 바꿔 끼움, 복사는 한 트랜잭션 안에서 지우고 넣기).
+- **받기가 아직 이르면**: 그날 자료가 다 나오지 않았으면 `--require-all` 이 종료 코드 2 로 실패하고
+  30 분마다 다시 시도한다(최대 3 시간). 자료가 나오는 정확한 시각은 **확인 필요**.
+- 설정: 작업마다 2 번 다시 시도(5 분 간격) · Spark 작업은 1 시간 제한 · 한 번에 하루만(`max_active_runs=1`,
+  단일 PC 메모리) · 처음에는 꺼진 상태(`paused`).
+
+## 언제 · 어느 날을 돌리나
+
+| 실행 | 날 |
+|---|---|
+| 예약 — 평일 20:30 (한국 시각) | 실행 시각을 한국 시각으로 바꾼 날. 장 후 시간외(~ 20:00)까지 끝난 뒤 |
+| 수동 · 다시 돌리기 | 매개변수 `day`(`YYYY-MM-DD`)가 우선 |
+| 둘 다 없음 | 멈춤 — 어느 날인지 모르는 채로 돌리지 않는다 |
+
+이 규칙은 한 함수([`window.py`](../src/mdp/orchestrate/window.py) `mdp_kr_day`)가 정하고, 모든 작업이 같은
+함수를 쓴다. Airflow 는 시각을 UTC 로 주므로 시간대를 이 함수에서만 바꾼다(UTC 15:30 = 한국 다음 날 00:30).
+휴장일 예약 실행은 받기가 빈 날로 끝나고 나머지는 그대로 돈다(멱등이라 해가 없다).
+
+매개변수 두 개로 일부를 끈다:
+
+| 매개변수 | 끄면 | 쓰는 때 |
+|---|---|---|
+| `fetch` | 받기 세 작업이 종료 코드 99 로 '건너뜀', Silver 는 실패만 없으면 돈다(`none_failed`) | 이미 받은 날 다시 만들기 · 키 없이 시연 |
+| `reconcile` | `want_reconcile` 이 스트림 봉 · 대사만 건너뛰게 한다. 복사 · 상태 화면은 돈다 | 그날 스트림(`kis-capture` → `stream.kis_bars`)을 안 돌린 날 |
+
+## 돌려 본 것
+
+```bash
+export MDP_BRONZE_ROOT=F:/mdp/bronze
+docker compose --profile airflow up -d
+docker compose exec airflow airflow dags test mdp_kr_daily 2027-01-04T12:00:00+00:00 \
+    --conf '{"day": "2026-10-26", "fetch": false, "reconcile": false}'
+```
+
+| 작업 | 결과 | 걸린 시간 |
+|---|---|---:|
+| 받기 셋 | 건너뜀 (`fetch=false`) | — |
+| silver | 성공 | 85 초 |
+| check | 성공 (불변 조건 · 날 감사 · Gold 재계산 모두 합격) | 5 초 |
+| gold | 성공 | 22 초 |
+| want_reconcile → stream · reconcile | 건너뜀 (`reconcile=false`) | — |
+| serve | 성공 (753 줄, 양쪽 SHA-256 같음) | 3 초 |
+| report | 성공 | 3 초 |
+
+DAG 가 다시 만든 표(각 버전 3)를 바로 앞 버전(손으로 만든 것)과 DuckDB 로 행 단위 비교 — 8 개 표 모두 같음.
+
+- **실행 날짜를 시작일 뒤로 준 이유**: DAG 시작일(2026-12-21)보다 앞선 실행 날짜로 `dags test` 를 하면
+  Airflow 가 작업을 하나도 만들지 않고 '성공' 으로 끝낸다(처음 시도에서 겪음). 그래서 실행 날짜는 시작일 뒤로
+  두고, 돌릴 날은 매개변수 `day` 로 준다.
+
+## 어려웠던 점 — Spark 컨테이너에 붙일 폴더 경로
+
+Spark 작업은 Airflow 컨테이너 안이 아니라 **호스트의 Docker** 가 띄운다. 그래서 폴더를 붙일 때 Airflow 안
+경로(`/opt/mdp/lake`)가 아니라 호스트 경로(`C:\…\data\lake`, `F:\mdp\bronze`)를 줘야 한다. 경로를 설정에 따로
+적으면 PC 마다 고쳐야 하므로, Airflow 컨테이너가 자기 연결 정보를 Docker 에게 물어 '이 안 경로는 호스트의
+어디인가' 를 찾는다([`mounts.py`](../src/mdp/orchestrate/mounts.py)). 필요한 연결이 하나라도 없으면 Spark 가
+엉뚱한 곳에 쓰지 않게 DAG 를 읽을 때 바로 멈춘다.
+
+## 확인 필요
+
+- 실제 장날 예약 실행(받기 · 대사 포함) — 다음 장날 2026-12-21 이후. 키는 `kis-capture` 와 같은 이름만
+  Airflow 에 넘긴다(`docker-compose.yml`).
+- 그날 분봉 · 일봉이 완전히 나오는 시각(지금은 30 분마다 최대 3 시간 다시 시도).
