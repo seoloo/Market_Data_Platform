@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  .lanes { display: flex; flex-direction: column; gap: 14px; }
+  .row3 { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1.25fr; align-items: center; }
+  .row4 { display: grid; grid-template-columns: 0.95fr 34px 1.05fr 34px 1.1fr 34px 1.05fr; align-items: stretch; }
+  .row4 .arrow { align-self: center; }
+  .where { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-top: 6px; }
+  .ml  { border-color: #0f7c8c; background: #e6f5f7; }
+  .ml .tag { background: #0f7c8c; color: #fff; }
+  .api { border-color: #c2457a; background: #fbecf2; }
+  .api .tag { background: #c2457a; color: #fff; }
+  .under { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-top: 12px; }
+  .timeline { display: flex; height: 30px; border-radius: 8px; overflow: hidden; margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: #fff; }
+  .timeline div { display: flex; align-items: center; justify-content: center; }
+  .t-train { background: var(--silver); flex: 6; }
+  .t-gap   { background: repeating-linear-gradient(45deg, #d9dee7 0 6px, #f6f8fb 6px 12px); color: var(--ink-soft); flex: 0.55; font-size: 10.5px; }
+  .t-valid { background: var(--gold); flex: 2; }
+  .t-test  { background: var(--ok); flex: 2; }
+  .tl-note { font-size: 12px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .gate { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .gate div { font-size: 12.5px; color: var(--ink); display: flex; align-items: center; }
+  .serve { display: grid; grid-template-columns: 1.15fr 40px 1fr 40px 1.1fr; align-items: center; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+  .strip .box h3 { font-size: 14px; }
+  code { font-size: 12px; }
+</style></head>
+<body><div class="figure">
+
+  <div class="head">
+    <div>
+      <h1>E-2 ML 파이프라인: 20거래일 변동성 예측</h1>
+      <p>예측 대상: 종목별 향후 20거래일 실현 변동성 (방향 예측 제외)</p>
+    </div>
+    <span class="badge plan">계획 (ADR 0014)</span>
+  </div>
+
+  <div class="lanes">
+    <div class="lane">
+      <div class="lane-title">① 특징 생성 (Spark 4, Delta 4)</div>
+      <div class="row3">
+        <div class="box silver"><span class="tag">SILVER</span><h3>유가증권시장 전 종목 일봉</h3><p><code>kr_universe_prices</code><br>969 종목, 348 만 줄, 상장폐지 포함<br>정밀도 손실 표시 포함</p></div>
+        <div class="arrow"><svg width="36" height="16"><path d="M2 8h28" stroke="#8a8f98" stroke-width="2"/><path d="M25 3l7 5-7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box plain"><span class="tag">SPARK 작업</span><h3>특징 계산 (당일까지 데이터)</h3><p>종가 수익률, 5, 20, 60일 변동성<br>거래량 비율, 시장 평균 변동성<br>정밀도 손실 행 제외</p></div>
+        <div class="arrow"><svg width="36" height="16"><path d="M2 8h28" stroke="#8a8f98" stroke-width="2"/><path d="M25 3l7 5-7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box gold"><span class="tag">GOLD</span><h3>특징 표 <code>kr_vol_features</code></h3><p>행 단위: 종목, 날짜<br>정답: 향후 20거래일 실현 변동성<br>최근 20일은 정답 없음</p><div class="where">Delta 버전으로 학습 데이터 추적</div></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="lane-title">② 학습, 기록, 승격 (Airflow 주간 DAG <code>mdp_ml_weekly</code>, MLflow)</div>
+      <div class="row4">
+        <div class="box plain"><span class="tag">읽기</span><h3>특징 읽기 (DuckDB)</h3><p>Delta 버전 고정</p></div>
+        <div class="arrow"><svg width="30" height="16"><path d="M2 8h22" stroke="#8a8f98" stroke-width="2"/><path d="M19 3l7 5-7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box plain"><span class="tag">학습</span><h3>모델 학습</h3><p>모델: scikit-learn 그래디언트 부스팅<br>기준 1: 직전 20일 변동성<br>기준 2: EWMA (RiskMetrics)</p></div>
+        <div class="arrow"><svg width="30" height="16"><path d="M2 8h22" stroke="#8a8f98" stroke-width="2"/><path d="M19 3l7 5-7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box ml"><span class="tag">MLFLOW</span><h3>실험 기록, 모델 등록</h3><p>파라미터, 지표, 특징 표 버전<br>모델 파일, 기준 모델 점수<br>레지스트리 버전 관리</p></div>
+        <div class="arrow"><svg width="30" height="16"><path d="M2 8h22" stroke="#8a8f98" stroke-width="2"/><path d="M19 3l7 5-7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box okbox"><span class="tag">승격 조건</span><h3>champion 별칭</h3><div class="gate">
+          <div><span class="pill ok">1</span>직전 20일 변동성 대비 우세</div>
+          <div><span class="pill ok">2</span>EWMA 대비 우세</div>
+          <div><span class="pill ok">3</span>현재 champion 대비 우세</div>
+        </div><p style="margin-top:6px">미달 시 등록만 진행</p></div>
+      </div>
+
+      <div class="under">
+        <div class="box"><h3>데이터 누수 방지: 시간 순 분할, 20일 간격</h3>
+          <div class="timeline">
+            <div class="t-train">학습</div><div class="t-gap">20일</div><div class="t-valid">검증</div><div class="t-gap">20일</div><div class="t-test">시험</div>
+          </div>
+          <div class="tl-note"><span>과거</span><span>구간 경계마다 20일 제외 (정답 기간 겹침 방지)</span><span>최근</span></div>
+        </div>
+        <div class="box dbbox"><span class="tag">MLFLOW 저장소</span><h3>PostgreSQL, 로컬 폴더</h3><p>실험 기록: DB <code>mlflow</code><br>모델 파일: F 드라이브 (git 제외)<br>화면: 127.0.0.1</p></div>
+      </div>
+    </div>
+
+    <div class="lane">
+      <div class="lane-title">③ 예측 제공 (FastAPI)</div>
+      <div class="serve">
+        <div class="box api"><span class="tag">FASTAPI</span><h3><code>GET /v1/predict/vol/{symbol}</code></h3><p>읽기 전용, 127.0.0.1<br>응답: 예측값, 모델 버전, 특징 버전</p></div>
+        <div class="arrow"><svg width="36" height="16"><path d="M34 8H6" stroke="#8a8f98" stroke-width="2"/><path d="M11 3l-7 5 7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box ml"><span class="tag">MLFLOW</span><h3>champion 모델 로드</h3><p>별칭 기반 조회<br>승격 시 API 재배포 불필요</p></div>
+        <div class="arrow"><svg width="36" height="16"><path d="M34 8H6" stroke="#8a8f98" stroke-width="2"/><path d="M11 3l-7 5 7 5" fill="none" stroke="#8a8f98" stroke-width="2"/></svg></div>
+        <div class="box gold"><span class="tag">GOLD</span><h3>최신 특징</h3><p>종목별 최신 행<br>DuckDB 읽기</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="box"><h3>매매 신호 없음</h3><p>방향 예측, 주문 경로 없음 (절대 규칙 1)</p></div>
+    <div class="box"><h3>계보 추적</h3><p>예측, 모델 버전, MLflow 실행, 특징 Delta 버전, Silver</p></div>
+    <div class="box"><h3>기준 모델 우선</h3><p>기준 모델 미달 시 미사용</p></div>
+    <div class="box"><h3>단일 PC</h3><p>Compose 프로필 <code>ml</code>, 127.0.0.1</p></div>
+  </div>
+
+  <div class="foot"><span>Market Data Platform, 그림 6, E-2 ML 파이프라인 (계획)</span><span>근거: ROADMAP E-2, adr/0013, 0014, KR_UNIVERSE (숫자는 구현 뒤 채움)</span></div>
+</div></body></html>
