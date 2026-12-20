@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  .canvas { position: relative; width: 1112px; height: 760px; margin-top: 6px; }
+  .canvas svg.wires { position: absolute; inset: 0; overflow: visible; }
+  .n { position: absolute; }
+  .n.box { padding: 11px 13px; }
+  .n.box h3 { font-size: 14.5px; }
+  .n.box p { font-size: 12.5px; line-height: 1.5; }
+  .tag { margin-bottom: 5px; }
+  .new { border-style: dashed !important; border-width: 2px !important; }
+  .new::after { content: "E-2 신규"; position: absolute; top: -10px; right: 10px; background: #0f7c8c; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .ml  { border-color: #0f7c8c; background: #e6f5f7; }
+  .ml .tag { background: #0f7c8c; color: #fff; }
+  .api { border-color: #c2457a; background: #fbecf2; }
+  .api .tag { background: #c2457a; color: #fff; }
+  .lake { border-color: var(--gold); background: #fffdf6; }
+  .lake .tag { background: var(--gold); color: #fff; }
+  .layers { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .chip { border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; border: 1.5px solid; text-align: center; line-height: 1.35; }
+  .chip small { display: block; font-weight: 400; font-size: 11px; color: var(--ink-soft); }
+  .chip.b { border-color: var(--bronze); background: var(--bronze-wash); color: var(--bronze); }
+  .chip.s { border-color: var(--silver); background: var(--silver-wash); color: var(--silver); }
+  .chip.g { border-color: var(--gold); background: var(--gold-wash); color: #8a6a0c; }
+  .chip.f { border: 2px dashed #0f7c8c; background: #e6f5f7; color: #0f7c8c; }
+  .chip.r { border-color: #c2457a; background: #fff; color: #c2457a; }
+  .chip.r.newc { border-style: dashed; border-width: 2px; }
+  .chevron { color: var(--muted); font-weight: 700; }
+  .ctl { border-color: var(--ink); }
+  .wire-label { font-size: 11.5px; fill: #5b6475; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; }
+  .zone { position: absolute; border-radius: 16px; background: var(--wash); }
+  .zone-t { position: absolute; font-size: 12px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.3px; }
+  .legend { display: flex; gap: 22px; font-size: 12px; color: var(--ink-soft); margin-top: 8px; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 22px; height: 14px; border-radius: 4px; display: inline-block; }
+  .sw.dash { border: 2px dashed #0f7c8c; background: #e6f5f7; }
+  code { font-size: 11.5px; }
+</style></head>
+<body><div class="figure">
+
+  <div class="head">
+    <div>
+      <h1>E-2 아키텍처</h1>
+      <p>단일 PC, Docker Compose 구성</p>
+    </div>
+    <span class="badge plan">계획</span>
+  </div>
+
+  <div class="canvas">
+    <div class="zone" style="left:200px; top:128px; width:500px; height:372px;"></div>
+    <div class="zone-t" style="left:216px; top:136px;">데이터 엔지니어링 (기존)</div>
+    <div class="zone" style="left:720px; top:128px; width:392px; height:372px; background:#f1f9fa;"></div>
+    <div class="zone-t" style="left:736px; top:136px; color:#0f7c8c;">ML (E-2)</div>
+
+    <svg class="wires" width="1112" height="760">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6475"/></marker>
+        <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f7c8c"/></marker>
+        <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2333"/></marker>
+      </defs>
+      <g fill="none" stroke-width="2">
+        <path d="M455 102 V158" stroke="#1b2333" stroke-dasharray="6 5" marker-end="url(#k)"/>
+        <path d="M660 102 V124 H825 V158" stroke="#1b2333" stroke-dasharray="6 5" marker-end="url(#k)"/>
+        <path d="M170 200 H218" stroke="#5b6475" marker-end="url(#a)"/>
+        <path d="M85 286 V420 H218" stroke="#5b6475" marker-end="url(#a)"/>
+        <path d="M390 206 H418" stroke="#5b6475" marker-end="url(#a)"/>
+        <path d="M560 272 V328" stroke="#5b6475" marker-start="url(#a)" marker-end="url(#a)"/>
+        <path d="M682 440 H712 V224 H738" stroke="#0f7c8c" marker-end="url(#t)"/>
+        <path d="M912 210 H938" stroke="#0f7c8c" marker-end="url(#t)"/>
+        <path d="M985 272 V304 H860 V328" stroke="#0f7c8c" marker-end="url(#t)"/>
+        <path d="M1050 272 V328" stroke="#0f7c8c" marker-end="url(#t)"/>
+        <path d="M300 482 V588" stroke="#5b6475" marker-end="url(#a)"/>
+        <path d="M600 482 V588" stroke="#5b6475" marker-end="url(#a)"/>
+        <path d="M800 482 V588" stroke="#5b6475" marker-end="url(#a)"/>
+        <path d="M1050 482 V545 H880 V588" stroke="#0f7c8c" marker-end="url(#t)"/>
+        <path d="M912 650 H958" stroke="#c2457a" marker-end="url(#a)"/>
+        <path d="M300 710 V738 H1035 V712" stroke="#5b6475" marker-end="url(#a)"/>
+      </g>
+      <g class="wire-label">
+        <text x="174" y="190">웹소켓</text>
+        <text x="94" y="352">REST 시세</text>
+        
+        <text x="394" y="196">읽기</text>
+        <text x="570" y="300">읽고 쓰기</text>
+        <text x="724" y="300" fill="#0f7c8c">특징 읽기</text>
+        <text x="724" y="316" fill="#0f7c8c">(DuckDB)</text>
+        <text x="872" y="298" fill="#0f7c8c">실험 기록</text>
+        <text x="1058" y="304" fill="#0f7c8c">모델</text>
+        <text x="310" y="540">읽기</text>
+        <text x="610" y="540">분봉, 특징</text>
+        <text x="810" y="520">일봉, 실행 기록</text>
+        <text x="810" y="536">(mdp_reader)</text>
+        <text x="935" y="538" fill="#0f7c8c">champion 모델</text>
+        <text x="560" y="752">HTML 상태 화면</text>
+      </g>
+    </svg>
+
+    <div class="n box plain ctl" style="left:390px; top:6px; width:330px; height:96px;"><span class="tag">AIRFLOW 3.1</span><h3>작업 실행 관리</h3><p><code>mdp_kr_daily</code> 평일 20:30, <b><code>mdp_ml_weekly</code> 주간 (신규)</b></p></div>
+
+    <div class="n box plain" style="left:0; top:150px; width:170px; height:136px;"><span class="tag">외부 원천</span><h3>한국투자증권 Open API</h3><p>시세 조회 전용<br>주문 경로 차단</p></div>
+
+    <div class="n box stream" style="left:220px; top:160px; width:170px; height:104px;"><span class="tag">KAFKA</span><h3>실시간 체결</h3><p>원문 토픽, 7 일 보관</p></div>
+    <div class="n box plain" style="left:420px; top:160px; width:262px; height:112px;"><span class="tag">SPARK 4 + DELTA 4</span><h3>배치 변환, 스트림 집계</h3><p>Bronze → Silver → Gold<br><b>+ 특징 표 생성 (신규)</b></p></div>
+
+    <div class="n box lake" style="left:220px; top:330px; width:462px; height:152px;"><span class="tag">DELTA LAKE</span><h3>레이크 (F 드라이브)</h3>
+      <div class="layers">
+        <div class="chip b">Bronze<small>원본 보관</small></div><span class="chevron">›</span>
+        <div class="chip s">Silver<small>정제</small></div><span class="chevron">›</span>
+        <div class="chip g">Gold<small>집계, 대사</small></div><span class="chevron">›</span>
+        <div class="chip f">kr_vol_features<small>특징, 정답 (신규)</small></div>
+      </div>
+    </div>
+
+    <div class="n box ml new" style="left:740px; top:160px; width:172px; height:112px;"><span class="tag">학습 컨테이너</span><h3>scikit-learn</h3><p>모델 학습, 기준 모델 비교<br>DockerOperator 실행</p></div>
+    <div class="n box ml new" style="left:940px; top:160px; width:172px; height:112px;"><span class="tag">MLFLOW 서버</span><h3>실험 기록, 레지스트리</h3><p>승격 조건 3개<br>champion 별칭</p></div>
+    <div class="n box dbbox" style="left:740px; top:330px; width:172px; height:152px;"><span class="tag">POSTGRESQL 17</span><h3>메타데이터 DB</h3><p>DB mdp: 실행 기록,<br>Gold 복사본<br>DB airflow<br><b>+ DB mlflow (신규)</b></p></div>
+    <div class="n box ml new" style="left:940px; top:330px; width:172px; height:152px;"><span class="tag">모델 파일</span><h3>MLflow 산출물</h3><p>모델, 지표, 그래프<br>F 드라이브 (git 제외)</p></div>
+
+    <div class="n box plain" style="left:200px; top:590px; width:200px; height:120px;"><span class="tag">DUCKDB, 호스트</span><h3>검산, 상태 화면</h3><p>Spark 결과 교차 검산<br>HTML 상태 화면</p></div>
+    <div class="n box api" style="left:430px; top:590px; width:482px; height:120px;"><span class="tag">FASTAPI, 127.0.0.1:58000, 읽기 전용</span><h3>조회 API</h3>
+      <div class="layers">
+        <div class="chip r">조회 (E-1)<small>/v1/daily, minutes, runs</small></div>
+        <div class="chip r newc">예측 (신규)<small>/v1/predict/vol/{symbol}</small></div>
+      </div>
+    </div>
+    <div class="n box plain" style="left:960px; top:590px; width:152px; height:120px;"><span class="tag">사용자</span><h3>브라우저, 외부 프로그램</h3><p>로컬 접속 (127.0.0.1)</p></div>
+  </div>
+
+  <div class="legend">
+    <span><svg width="34" height="10"><path d="M2 5H30" stroke="#5b6475" stroke-width="2"/></svg>데이터</span>
+    <span><svg width="34" height="10"><path d="M2 5H30" stroke="#0f7c8c" stroke-width="2"/></svg>ML 데이터 (E-2)</span>
+    <span><svg width="34" height="10"><path d="M2 5H30" stroke="#1b2333" stroke-width="2" stroke-dasharray="6 5"/></svg>Airflow 실행</span>
+    <span><i class="sw dash"></i>E-2 신규</span>
+  </div>
+
+  <div class="foot"><span>Market Data Platform, 그림 7, 아키텍처 (E-2 계획)</span><span>근거: docker-compose.yml, ROADMAP E-1, E-2, adr/0004, 0007, 0013, 0014</span></div>
+</div></body></html>
