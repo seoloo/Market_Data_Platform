@@ -9,7 +9,13 @@ from datetime import UTC, datetime
 
 import pytest
 
-from mdp.orchestrate.mounts import AIRFLOW_TO_SPARK, host_sources, spark_mounts
+from mdp.orchestrate.mounts import (
+    AIRFLOW_TO_ML,
+    AIRFLOW_TO_SPARK,
+    host_sources,
+    ml_mounts,
+    spark_mounts,
+)
 from mdp.orchestrate.window import mdp_kr_day
 
 
@@ -55,3 +61,18 @@ def test_spark_mounts_stops_when_a_path_is_missing() -> None:
     sources = {inside: "H:" for inside in AIRFLOW_TO_SPARK if inside != "/opt/mdp/bronze"}
     with pytest.raises(RuntimeError, match="/opt/mdp/bronze"):
         spark_mounts(sources)
+
+
+def test_ml_mounts_read_source_and_lake_only() -> None:
+    """학습 컨테이너는 소스와 레이크를 읽기만 한다 — 쓰는 곳은 MLflow 서버뿐이다."""
+    sources = {inside: f"H:{inside}" for inside in AIRFLOW_TO_SPARK}
+    mounts = ml_mounts(sources)
+    assert ("H:/opt/mdp/lake", "/lake", "bind", True) in mounts
+    assert ("H:/opt/mdp/src", "/app/src", "bind", True) in mounts
+    assert len(mounts) == len(AIRFLOW_TO_ML)
+    assert all(read_only for *_, read_only in mounts)
+
+
+def test_ml_mounts_stop_when_a_path_is_missing() -> None:
+    with pytest.raises(RuntimeError, match="/opt/mdp/lake"):
+        ml_mounts({"/opt/mdp/src": "H:/src"})
