@@ -93,6 +93,22 @@ Spark 작업은 Airflow 컨테이너 안이 아니라 **호스트의 Docker** �
 어디인가' 를 찾는다([`mounts.py`](../src/mdp/orchestrate/mounts.py)). 필요한 연결이 하나라도 없으면 Spark 가
 엉뚱한 곳에 쓰지 않게 DAG 를 읽을 때 바로 멈춘다.
 
+## 변동성 예측 주간 DAG (E-2)
+
+`mdp_ml_weekly`([`airflow/dags/mdp_ml_weekly.py`](../airflow/dags/mdp_ml_weekly.py))는 변동성 예측 모델을 주 1회
+다시 학습한다. 예약은 토요일 06:00(한국 시각)이고, 사용법은 [ML.md](ML.md), 설계는
+[ADR 0014](adr/0014-ml-vol-forecast-mlflow.md)에 있다.
+
+| 작업 | 어디서 | 내용 |
+|---|---|---|
+| `build_features` | Spark 컨테이너 | 특징 표 갱신, Silver 버전이 같으면 쓰지 않는다 |
+| `check_version` | Airflow 안 | 특징 표 버전이 지난 학습과 같으면 뒤 작업을 건너뛴다 |
+| `train` | 학습 컨테이너(`mdp-ml`) | 학습, 평가, MLflow 기록, 승격 판정 |
+
+- 받아 둔 일봉이 2026-08-31 까지이고 갱신 경로가 없어서 특징 표 버전이 바뀌지 않는다. 그 주에는 학습을 건너뛰는 것이 정상이다.
+- 지난 학습이 읽은 버전은 PostgreSQL `run_artifacts`에서 찾는다. Airflow 이미지에는 MLflow 가 없다.
+- 확인한 범위: DAG 두 개 읽기 오류 없음, `airflow tasks test`로 세 작업을 따로 실행. 예약 실행으로 DAG 전체를 한 번 도는 것은 확인 필요.
+
 ## 확인 필요
 
 - 실제 장날 예약 실행(받기, 대사 포함) — 다음 장날 2026-12-21 이후. 키는 `kis-capture` 와 같은 이름만
