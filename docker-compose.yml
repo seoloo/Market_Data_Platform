@@ -14,6 +14,8 @@
 #   docker compose --profile airflow up -d # Airflow (PostgreSQL 도 함께 켠다) — 화면 http://127.0.0.1:58090
 #   docker compose --profile stream up -d  # Kafka 1 대 (체결 원문 토픽) — 컨테이너끼리 kafka:9092,
 #                                          #   이 PC 에서 127.0.0.1:57092
+#   docker compose --profile db --profile api up -d   # 조회 API(E-1) — http://127.0.0.1:58000/docs
+#                                          #   읽기 전용 역할 mdp_reader 로 PostgreSQL 을 읽는다(비밀번호 MDP_API_PG_PASSWORD)
 
 name: mdp
 
@@ -57,6 +59,27 @@ services:
       - ${MDP_BRONZE_ROOT:-./data/lake/bronze}:/lake/bronze:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+  # 조회 API(E-1, ADR 0013) — 읽기 전용. 일봉 · 실행 기록은 PostgreSQL(읽기 전용 역할 mdp_reader),
+  # 분봉은 레이크의 Delta 를 DuckDB 로 읽는다(레이크는 읽기 전용으로 붙인다). 이 PC(127.0.0.1)에서만 열린다 —
+  # 인증이 없다. PostgreSQL 은 `--profile db` 로 따로 켠다(켜지 않아도 분봉 경로는 산다).
+  # mdp_reader 는 마이그레이션 008 이 만든다: python -m mdp.serve.kr_daily 가 적용한다.
+  api:
+    build: docker/api
+    image: mdp-api:0.1.0
+    profiles: ["api"]
+    environment:
+      MDP_API_HOST: 0.0.0.0        # 컨테이너 안의 주소 — 밖으로는 아래 ports 가 127.0.0.1 에만 연다
+      MDP_LAKE_ROOT: /lake
+      MDP_PG_DSN: postgresql://mdp_reader:${MDP_API_PG_PASSWORD:-mdp_reader_local_only}@host.docker.internal:56432/mdp
+    ports:
+      - "127.0.0.1:58000:58000"
+    volumes:
+      - ./src:/app/src:ro
+      - ${MDP_LAKE_ROOT:-./data/lake}:/lake:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
 
   # Airflow 자체 기록(DAG 실행 · 작업 상태)을 담을 DB 'airflow' 를 같은 PostgreSQL 에 만든다(이미 있으면 그대로).
   airflow-db-init:
