@@ -1,14 +1,14 @@
 # 재처리 시연 — 규칙을 바꿔 다시 만들고, 바뀐 것만 바뀌었는지 세고, 되돌리기
 
-> 2026-12-19 · 국내 주식 Silver · Gold · 코드 [`src/mdp/reprocess/`](../src/mdp/reprocess) ·
-> 시험 `tests/mdp/test_reprocess_diff.py` · `tests/mdp/spark/test_kr_stocks.py`
+> 2026-12-19, 국내 주식 Silver, Gold, 코드 [`src/mdp/reprocess/`](../src/mdp/reprocess),
+> 시험 `tests/mdp/test_reprocess_diff.py`, `tests/mdp/spark/test_kr_stocks.py`
 
 ## 무엇을 보이나
 
-규칙 값 하나를 바꿔 **같은 Bronze · 같은 명령**으로 Silver → Gold 를 다시 만든 뒤,
+규칙 값 하나를 바꿔 **같은 Bronze, 같은 명령**으로 Silver → Gold 를 다시 만든 뒤,
 
-1. 바뀌어야 할 칸만 바뀌었는가 — 표마다 추가 · 삭제 · 변경을 **칸 단위**로 센다.
-2. 바뀌면 안 되는 표 · 칸은 그대로인가 — 가격 · 거래량 · 장 구간 · Gold.
+1. 바뀌어야 할 칸만 바뀌었는가 — 표마다 추가, 삭제, 변경을 **칸 단위**로 센다.
+2. 바뀌면 안 되는 표, 칸은 그대로인가 — 가격, 거래량, 장 구간, Gold.
 3. 되돌릴 수 있는가 — Delta `RESTORE` 뒤 모든 표가 재처리 전과 같은가.
 
 비교는 만든 엔진(Spark)이 아니라 **DuckDB 시간여행**으로 한다(ADR 0003). 실행 번호(`run_id`) 같은
@@ -58,16 +58,16 @@ python -m mdp.reprocess.diff --report data/lake/_reports/reprocess/kr-20261219T0
 | gold/kr_daily_from_minutes | 753 → 753 | 0 | 0 | 0 | — |
 | gold/kr_adjustment_events | 31 → 31 | 0 | 0 | 0 | — |
 
-- 바뀐 것은 예측한 두 칸 21 줄씩뿐이다. 분봉 298,736 줄의 가격 · 거래량 · 장 구간은 하나도 바뀌지
+- 바뀐 것은 예측한 두 칸 21 줄씩뿐이다. 분봉 298,736 줄의 가격, 거래량, 장 구간은 하나도 바뀌지
   않았다.
 - 되돌린 뒤(`RESTORE`, 표마다 새 버전 2) 8 개 표 **모두 재처리 전(버전 0)과 같음**.
   재처리한 버전 1 도 이력에 남아 있어 다시 앞으로 갈 수 있다.
-- 덤으로 확인한 것: 코인 원천을 걷어 내며 공용 함수를 옮긴 코드로 다시 만든 Silver · Gold 가
+- 덤으로 확인한 것: 코인 원천을 걷어 내며 공용 함수를 옮긴 코드로 다시 만든 Silver, Gold 가
   바뀐 규칙 밖의 모든 칸에서 이전 결과와 같다 — 리팩토링이 결과를 바꾸지 않았다.
 
 ## 지켜야 할 것
 
-- **재처리 전용 코드를 두지 않는다.** 재처리는 평소의 `mdp.silver.kr_stocks` · `mdp.gold.kr_stocks`
+- **재처리 전용 코드를 두지 않는다.** 재처리는 평소의 `mdp.silver.kr_stocks`, `mdp.gold.kr_stocks`
   를 인자만 바꿔 부른다 — 평소 결과와 재처리 결과가 다른 코드에서 나오지 않게.
 - **규칙 값도 계보다.** Silver 실행 기록의 인자에 `market_wide_min_minutes` 가 남는다.
 - **Bronze 위치를 잘못 주면 멈춘다.** 완료된 페이지가 하나도 없는 부분이 있으면 Silver 는 빈 표로
