@@ -196,3 +196,16 @@ name = "조회 API(api)는 쓰는 쪽(spark, bronze, silver, gold)을 import 하
 type = "forbidden"
 source_modules = ["mdp.api"]
 forbidden_modules = ["mdp.spark", "mdp.bronze", "mdp.silver", "mdp.gold"]
+
+[[tool.importlinter.contracts]]
+name = "조회 API(api)는 학습 코드(ml)를 import 하지 않는다 (열 이름 상수 schema 만 예외)"
+type = "forbidden"
+source_modules = ["mdp.api"]
+forbidden_modules = ["mdp.ml"]
+ignored_imports = ["mdp.api.predict -> mdp.ml.schema"]
+
+[[tool.importlinter.contracts]]
+name = "학습(ml)은 쓰는 쪽(spark, bronze, silver, gold)을 import 하지 않는다"
+type = "forbidden"
+source_modules = ["mdp.ml"]
+forbidden_modules = ["mdp.spark", "mdp.bronze", "mdp.silver", "mdp.gold"]

@@ -28,6 +28,7 @@ __all__ = [
     "MinuteBar",
     "MinutePage",
     "MinutesResponse",
+    "PredictResponse",
     "Price",
     "RunItem",
     "RunsResponse",
@@ -185,3 +186,17 @@ class RunsResponse(_Model):
 
     count: int
     runs: list[RunItem]
+
+
+# ---------------------------------------------------------------- 예측
+class PredictResponse(_Model):
+    """[쓰임] ``GET /v1/predict/vol/{symbol}`` — 향후 20 거래일 실현 변동성(연율) 예측과 계보.
+    예측값은 추정값이라 JSON 수로 낸다(ADR 0006 대상이 아니다). 방향, 매매 신호가 아니다."""
+
+    symbol: str
+    as_of: date = Field(description="예측에 쓴 특징의 날짜 (그날 종가까지의 값)")
+    predicted_vol_20d: float = Field(description="향후 20 거래일 실현 변동성 예측 (연율, √252)")
+    model_name: str = Field(description="등록 모델 이름")
+    model_version: str = Field(description="별칭 champion 이 가리키는 등록 모델 버전 (계보)")
+    mlflow_run_id: str = Field(description="그 모델을 학습한 MLflow 실행 번호 (계보)")
+    feature_version: int = Field(description="읽은 특징 Delta 표 버전 (계보)")

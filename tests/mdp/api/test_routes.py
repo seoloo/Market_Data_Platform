@@ -234,7 +234,13 @@ def test_runs_503_when_db_down() -> None:
 # ---------------------------------------------------------------- 읽기 전용, 문서
 @pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
 def test_no_write_methods(client: TestClient, method: str) -> None:
-    for path in ("/health", "/v1/symbols", "/v1/daily/005930", "/v1/runs"):
+    for path in (
+        "/health",
+        "/v1/symbols",
+        "/v1/daily/005930",
+        "/v1/runs",
+        "/v1/predict/vol/005930",
+    ):
         assert getattr(client, method)(path).status_code == 405
 
 
@@ -246,6 +252,7 @@ def test_openapi_documents_every_route_and_prices_as_strings(client: TestClient)
         "/v1/daily/{symbol}",
         "/v1/minutes/{symbol}/{day}",
         "/v1/runs",
+        "/v1/predict/vol/{symbol}",
     }
     assert all(set(item) == {"get"} for item in spec["paths"].values())  # GET 만
     bar = spec["components"]["schemas"]["DailyBar"]["properties"]
