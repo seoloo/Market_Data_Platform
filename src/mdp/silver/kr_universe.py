@@ -1,4 +1,4 @@
-"""국내 주식 유니버스 Silver — 상장폐지 종목까지 담은 상장 이력 · 가격 · 종목별 감사(K-3b).
+"""국내 주식 유니버스 Silver — 상장폐지 종목까지 담은 상장 이력, 가격, 종목별 감사(K-3b).
 
 언제 쓰나: 받아 둔 자료를 들여온 뒤(:mod:`mdp.bronze.imported`), Spark 이미지 안에서::
 
@@ -8,17 +8,17 @@
 - 읽기: Bronze ``imported/kr_stocks/research/kr_stocks/`` 의
   ``info.json`` (한국투자증권 종목 정보 + KIND 상장 여부),
   ``kind_delisted.html`` (KIND 상장폐지 현황, EUC-KR),
-  ``prices/*.csv`` (수정주가 종가 · 거래량 · 거래대금).
+  ``prices/*.csv`` (수정주가 종가, 거래량, 거래대금).
   읽기 전에 파일마다 완료 표시의 SHA-256 과 맞춘다.
 - 쓰기 (``<lake>/silver/``, Delta, 표 전체를 다시 씀):
-  ``kr_listings`` (종목마다 상장일 · 폐지일 · 폐지 사유 · 두 출처 폐지일 일치),
-  ``kr_universe_prices`` (종목 · 날 가격), ``kr_universe_quarantine`` (걸러 낸 가격 줄),
+  ``kr_listings`` (종목마다 상장일, 폐지일, 폐지 사유, 두 출처 폐지일 일치),
+  ``kr_universe_prices`` (종목, 날 가격), ``kr_universe_quarantine`` (걸러 낸 가격 줄),
   ``kr_universe_audit`` (종목마다 가격 기간과 상장 기간 대조),
   실행 기록(작업 ``silver.kr_universe``)
 
 [이유] 지금 상장된 종목만 모으면 망해서 사라진 종목이 빠져 과거 성과가 좋아 보인다(생존 편향).
-       그래서 폐지 종목을 같은 표에 두고, '그 날 상장돼 있던 종목' 을 상장일 · 폐지일로 언제든
-       다시 고를 수 있게 한다. 폐지일은 두 출처(한국투자증권 종목 정보 · KIND)를 맞대 다르면
+       그래서 폐지 종목을 같은 표에 두고, '그 날 상장돼 있던 종목' 을 상장일, 폐지일로 언제든
+       다시 고를 수 있게 한다. 폐지일은 두 출처(한국투자증권 종목 정보, KIND)를 맞대 다르면
        표시한다.
 """
 
@@ -63,7 +63,7 @@ LONG_SILENCE_DAYS: Final = 30
 
 TINY_CLOSE: Final = 5
 """수정주가 종가가 5 원 미만이면 1 원 단위 반올림만으로 오차가 10 % 를 넘는다 — '정밀도 잃음'.
-에스와이코퍼레이션(008080)은 2007 ~ 2013 년 1,472 일이 1 ~ 4 원이다(큰 감자 · 병합을 거슬러
+에스와이코퍼레이션(008080)은 2007 ~ 2013 년 1,472 일이 1 ~ 4 원이다(큰 감자, 병합을 거슬러
 맞추다 뭉개진 것으로 보임, 확인 필요). 이 값으로 수익률을 셈하면 한 해 +449,900 % 가 나온다."""
 
 REASON_GROUPS: Final = (
@@ -107,10 +107,10 @@ def reason_group(text: str) -> str:
 
 
 def kind_delistings(raw: bytes) -> list[dict[str, str]]:
-    """[쓰임] KIND 상장폐지 현황(엑셀 내려받기용 HTML 표, EUC-KR) → 줄마다 종목코드 · 회사명 ·
-    폐지일 · 사유.
+    """[쓰임] KIND 상장폐지 현황(엑셀 내려받기용 HTML 표, EUC-KR) → 줄마다 종목코드, 회사명,
+    폐지일, 사유.
     [이유] 내려받은 그대로 Bronze 에 있으므로 글자를 읽는 일은 Silver 가 한다. 칸 순서는
-           번호 · 회사명 · 종목코드 · 폐지일자 · 폐지사유 · 비고(2026-10-26 확인)."""
+           번호, 회사명, 종목코드, 폐지일자, 폐지사유, 비고(2026-10-26 확인)."""
     text = raw.decode("cp949")  # EUC-KR 을 넓힌 것 — 한 글자라도 못 읽으면 멈춘다
     out = []
     for row in re.findall(r"<tr>(.*?)</tr>", text, re.S):
@@ -182,9 +182,9 @@ def verified_files(bronze_root: Path) -> Path:
 
 
 def parse_prices(raw: Any, listings: Any, run_id: str) -> tuple[Any, Any]:
-    """[쓰임] 가격 CSV 줄(``file_path`` · ``date`` · ``close`` · ``volume`` · ``value``)
+    """[쓰임] 가격 CSV 줄(``file_path``, ``date``, ``close``, ``volume``, ``value``)
     → (깨끗한 줄, 격리).
-    [이유] 종가 0 이하 · 같은 날 두 줄 · 상장 전이나 폐지 뒤의 날은 원천 오류라 격리한다(지우지
+    [이유] 종가 0 이하, 같은 날 두 줄, 상장 전이나 폐지 뒤의 날은 원천 오류라 격리한다(지우지
            않음). 원본 CSV 는 큰 숫자를 지수 표기(``1.02165e+06``)로 유효 숫자 6 자리만 적었다
            (2026-10-26 확인 — 100 만 주 넘는 거래량은 모두, 종가 18,130 줄, 거래대금은 거의 다).
            사라진 자리는 되살릴 수 없으므로 실수로 읽어 숫자로 바꾸되 ``*_rounded`` 로 표시해,
@@ -227,7 +227,7 @@ def parse_prices(raw: Any, listings: Any, run_id: str) -> tuple[Any, Any]:
 
 
 def audit_symbols(prices: Any, listings: Any, run_id: str) -> Any:
-    """[쓰임] 종목마다 가격 기간(첫 · 마지막 날 · 줄 수)과 상장 기간을 맞대 판정 한 줄.
+    """[쓰임] 종목마다 가격 기간(첫, 마지막 날, 줄 수)과 상장 기간을 맞대 판정 한 줄.
     [이유] 판정은 넷이다.
            ``no_prices`` — 가격 파일이 없거나 비었음,
            ``long_silence_before_delisting`` — 마지막 가격이 폐지일보다

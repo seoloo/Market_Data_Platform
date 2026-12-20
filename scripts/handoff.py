@@ -7,8 +7,8 @@
 
 보여 주는 것 (읽기만, 네트워크는 git fetch 하나):
 
-1. 최근 커밋 — 시각 · 해시 · 제목, 저장소에 아직 안 올린 커밋 수
-2. 상황판 ``data/agents/*.md`` — 에이전트마다 상태 · 하는 일 · 잡은 파일 · 결정 대기,
+1. 최근 커밋 — 시각, 해시, 제목, 저장소에 아직 안 올린 커밋 수
+2. 상황판 ``data/agents/*.md`` — 에이전트마다 상태, 하는 일, 잡은 파일, 결정 대기,
    24 시간 넘으면 '지난 것'
 3. 커밋 안 된 파일 (남이 작업 중일 수 있음)
 """
@@ -60,7 +60,7 @@ def board_summary(text: str, now: datetime, stale_h: int = STALE_H) -> dict[str,
 
 def report(hours: int) -> str:
     now = datetime.now()  # noqa: DTZ005 — PC 시계(KST)
-    out = [f"🧭 인계 요약 · {now:%m-%d %H:%M} · 최근 {hours} 시간"]
+    out = [f"🧭 인계 요약, {now:%m-%d %H:%M}, 최근 {hours} 시간"]
     _git("fetch", "-q")
     log = _git(
         "log", f"--since={hours} hours ago", "--format=%ad %h %s", "--date=format:%m-%d %H:%M"

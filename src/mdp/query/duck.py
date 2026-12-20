@@ -1,10 +1,10 @@
 """DuckDB 연결과 Delta 표 뷰.
 
-언제 쓰나: 조회 · 검산 명령이 시작할 때 :func:`connect` 한 번, 이어서 :func:`register_views`.
-읽고 쓰는 것: ``<lake>/silver/*`` · ``<lake>/gold/*`` Delta 표(읽기만). DuckDB 는 메모리에서만 연다
+언제 쓰나: 조회, 검산 명령이 시작할 때 :func:`connect` 한 번, 이어서 :func:`register_views`.
+읽고 쓰는 것: ``<lake>/silver/*``, ``<lake>/gold/*`` Delta 표(읽기만). DuckDB 는 메모리에서만 연다
               (파일을 만들지 않음). 처음 한 번 DuckDB 공식 저장소에서 delta 확장을 받는다.
 
-뷰 이름 규칙: ``<계층>_<표>`` — 예 ``silver_kr_minute_bars`` · ``gold_kr_daily_from_minutes``
+뷰 이름 규칙: ``<계층>_<표>`` — 예 ``silver_kr_minute_bars``, ``gold_kr_daily_from_minutes``
 (늘 최신 버전). 이전 버전(시간여행)은 표마다 버전 번호가 달라 뷰로 묶지 않고
 :func:`delta_source` 에 ``version`` 을 준다 —
 예 ``SELECT count(*) FROM {delta_source("silver", "kr_minute_bars", 0)}`` 는 그 표를 처음 쓴 상태.
@@ -31,9 +31,9 @@ __all__ = ["connect", "delta_source", "latest_delta_version", "register_views"]
 def connect(
     threads: int | None = None, memory_limit: str | None = None
 ) -> duckdb.DuckDBPyConnection:
-    """[쓰임] 메모리 안 DuckDB 를 열고 delta 확장을 켠다. 스레드 · 메모리 한도는 환경 변수
-              ``MDP_DUCKDB_THREADS`` · ``MDP_DUCKDB_MEMORY`` 로도 정한다.
-    [이유] 단일 PC 에서 Spark · PostgreSQL 과 함께 돌 수 있게 메모리 한도를 둔다(기본 8 GB)."""
+    """[쓰임] 메모리 안 DuckDB 를 열고 delta 확장을 켠다. 스레드, 메모리 한도는 환경 변수
+              ``MDP_DUCKDB_THREADS``, ``MDP_DUCKDB_MEMORY`` 로도 정한다.
+    [이유] 단일 PC 에서 Spark, PostgreSQL 과 함께 돌 수 있게 메모리 한도를 둔다(기본 8 GB)."""
     import duckdb
 
     con = duckdb.connect()
@@ -48,7 +48,7 @@ def connect(
 
 def delta_source(layer: str, name: str, version: int | None = None) -> str:
     """[쓰임] Delta 표 하나를 읽는 SQL 조각 — ``delta_scan('경로')`` (버전을 주면 그 버전).
-    [이유] 경로의 역슬래시 · 따옴표를 한 곳에서 정리해, SQL 에 경로를 그대로 끼우는 실수를
+    [이유] 경로의 역슬래시, 따옴표를 한 곳에서 정리해, SQL 에 경로를 그대로 끼우는 실수를
            막는다."""
     path = table_path(layer, name).replace("\\", "/").replace("'", "''")
     if version is None:

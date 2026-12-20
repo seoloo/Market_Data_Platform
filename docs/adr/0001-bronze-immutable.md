@@ -1,7 +1,7 @@
-# 0001 — Bronze는 받은 그대로, Silver · Gold는 언제든 다시 만든다
+# 0001 — Bronze는 받은 그대로, Silver, Gold는 언제든 다시 만든다
 
-- 상태: 채택 · 2026-10-21
-- 관련: [재처리 기록](../REPROCESSING.md) · [국내 주식 Silver · Gold](../KR_SILVER_GOLD.md) · [원천 문서](../KIS.md)
+- 상태: 채택, 2026-10-21
+- 관련: [재처리 기록](../REPROCESSING.md), [국내 주식 Silver, Gold](../KR_SILVER_GOLD.md), [원천 문서](../KIS.md)
 
 ## 맥락
 
@@ -14,8 +14,8 @@
 
 - **Bronze**: 원천 응답(JSON 페이지)을 받은 그대로 보관한다. 덮어쓰지 않고 지우지 않는다. 받을 때 페이지마다
   SHA-256 을 완료 표시에 적고, 읽기 직전(Silver)에 다시 대조한다. 받아 둔 자료도 한 글자도 바꾸지 않고 복사한다.
-- **Silver · Gold**: Bronze에서만 만든다. 같은 명령을 다시 돌리면 같은 결과가 나와야 한다(멱등).
-- 줄마다 계보(lineage)를 남긴다: Silver 줄은 원천 파일 · `run_id`, Gold 줄은 `silver_version` · `run_id`.
+- **Silver, Gold**: Bronze에서만 만든다. 같은 명령을 다시 돌리면 같은 결과가 나와야 한다(멱등).
+- 줄마다 계보(lineage)를 남긴다: Silver 줄은 원천 파일, `run_id`, Gold 줄은 `silver_version`, `run_id`.
 
 ## 다른 안
 
@@ -26,8 +26,8 @@
 
 ## 치르는 값
 
-- 디스크: 응답 JSON 은 칸 이름까지 담아 정리한 표보다 크다. 기간 · 종목을 늘리면 커진다 → Bronze 는 F: 하드디스크에,
-  Silver · Gold 는 C: SSD 에(`MDP_BRONZE_ROOT`).
+- 디스크: 응답 JSON 은 칸 이름까지 담아 정리한 표보다 크다. 기간, 종목을 늘리면 커진다 → Bronze 는 F: 하드디스크에,
+  Silver, Gold 는 C: SSD 에(`MDP_BRONZE_ROOT`).
 - 읽을 때마다 SHA-256 을 다시 계산한다(Silver 한 번 85 초 안에 포함 — 따로 재지 않음).
 
 ## 근거

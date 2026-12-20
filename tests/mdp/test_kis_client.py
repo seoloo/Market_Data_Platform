@@ -1,6 +1,6 @@
-"""한국투자증권 접속 창구 시험 — 허용 목록 · 토큰 · 다시 시도 · 요청 간격 · 이어 받기.
+"""한국투자증권 접속 창구 시험 — 허용 목록, 토큰, 다시 시도, 요청 간격, 이어 받기.
 
-가짜 네트워크(httpx.MockTransport)와 지어낸 응답만 쓴다(실제 네트워크 · 키 없음).
+가짜 네트워크(httpx.MockTransport)와 지어낸 응답만 쓴다(실제 네트워크, 키 없음).
 """
 
 from __future__ import annotations
@@ -206,7 +206,7 @@ def test_approval_key(tmp_path: Path) -> None:
     assert set(body) == {"grant_type", "appkey", "secretkey"}
 
 
-# ------------------------------------------------------------------ 오류 · 다시 시도
+# ------------------------------------------------------------------ 오류, 다시 시도
 
 
 def test_rate_limit_and_gateway_errors_are_retried_with_backoff(tmp_path: Path) -> None:
@@ -248,7 +248,7 @@ def test_body_is_returned_as_received(tmp_path: Path) -> None:
     assert client.get(DAILY_BARS, {}).body == raw
 
 
-# ------------------------------------------------------------------ 간격 · 이어 받기
+# ------------------------------------------------------------------ 간격, 이어 받기
 
 
 @pytest.mark.parametrize(("credentials", "gap"), [(DEMO, 0.55), (REAL, 0.06)])

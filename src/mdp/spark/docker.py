@@ -1,9 +1,9 @@
 """호스트에서 Spark 이미지로 우리 명령 하나를 돌린다 (compose 의 ``spark`` 서비스).
 
-언제 쓰나: 호스트 쪽 흐름(재처리 · 벤치마크)이 중간에 Spark 단계를 부를 때.
+언제 쓰나: 호스트 쪽 흐름(재처리, 벤치마크)이 중간에 Spark 단계를 부를 때.
 읽고 쓰는 것: ``docker compose run --rm spark python -m <모듈>`` — 그 모듈이 읽고 쓰는 것.
 
-[이유] Spark 는 Docker 안에서만 돈다(Windows 에 Java · Hadoop 을 깔지 않음). 호스트 흐름은 그 단계의
+[이유] Spark 는 Docker 안에서만 돈다(Windows 에 Java, Hadoop 을 깔지 않음). 호스트 흐름은 그 단계의
        종료 코드와 마지막 JSON 로그만 받는다.
 """
 

@@ -1,11 +1,11 @@
-"""상태 화면 만들기 · 보기 — 레이크 · 실행 기록을 읽어 HTML 한 장으로.
+"""상태 화면 만들기, 보기 — 레이크, 실행 기록을 읽어 HTML 한 장으로.
 
-언제 쓰나: 파이프라인이 끝난 뒤 (Airflow 마지막 작업 · 샘플 시연 끝), 또는 손으로::
+언제 쓰나: 파이프라인이 끝난 뒤 (Airflow 마지막 작업, 샘플 시연 끝), 또는 손으로::
 
     python -m mdp.ui.report                       # <lake>/_ui/index.html 을 만든다
     python -m mdp.ui.report --serve 8765          # http://127.0.0.1:8765 — 열 때마다 새로 읽는다
 
-읽고 쓰는 것: Delta 표 · PostgreSQL (읽기만, :mod:`mdp.ui.data`) → HTML 파일 하나 (``--out``).
+읽고 쓰는 것: Delta 표, PostgreSQL (읽기만, :mod:`mdp.ui.data`) → HTML 파일 하나 (``--out``).
 
 [이유] ``--serve`` 는 이 PC(127.0.0.1)에서만 열리고, 요청마다 다시 읽어 그린다 — 캐시가
        없어 화면이 늘 지금 상태다. 쓰기 경로가 없다(읽기 전용 화면).

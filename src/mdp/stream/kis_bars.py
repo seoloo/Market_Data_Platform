@@ -2,7 +2,7 @@
 
 언제 쓰나: Spark 이미지 안에서 (Kafka 를 켠 뒤)::
 
-    # 토픽에 쌓인 것을 끝까지 처리하고 멈춤 (장 마감 뒤 매일 · 시험)
+    # 토픽에 쌓인 것을 끝까지 처리하고 멈춤 (장 마감 뒤 매일, 시험)
     docker compose --profile spark run --rm spark \\
         python -m mdp.stream.kis_bars --trigger available-now
     # 장 중에 계속 돌기 (10 초마다, --duration-s 뒤 멈춤)
@@ -10,7 +10,7 @@
 
 읽고 쓰는 것:
 - 읽기: Kafka 토픽 :data:`~mdp.stream.kis_produce.RAW_TOPIC` (어디까지 읽었는지는 체크포인트에)
-- 쓰기: Delta ``<lake>/gold/kr_stream_bars_1m`` (종목 · 날 · 분마다 한 줄, 같은 분은 덮어씀),
+- 쓰기: Delta ``<lake>/gold/kr_stream_bars_1m`` (종목, 날, 분마다 한 줄, 같은 분은 덮어씀),
   체크포인트 ``<lake>/_checkpoints/kr_stream_bars_1m/<이름>``, 실행 기록(작업 ``stream.kis_bars``)
 
 처리 순서:
@@ -21,7 +21,7 @@
 2. 체결 시각 = 영업일(``BSOP_DATE``) + 체결 시각(``STCK_CNTG_HOUR``, 서울) → UTC.
 3. **워터마크** 뒤 **중복 제거** — 같은 (종목, 누적 거래량)은 한 번만. 체결 번호가 없어서
    누적 거래량을 번호처럼 쓴다(체결마다 그 체결량만큼 늘어난다).
-4. **1 분 창 집계** — 시가 · 종가는 (체결 시각, 누적 거래량) 순서로 첫 · 마지막.
+4. **1 분 창 집계** — 시가, 종가는 (체결 시각, 누적 거래량) 순서로 첫, 마지막.
    ``acml_contiguous`` = 그 분 안에서 '첫 누적 − 첫 체결량 + 체결량 합 = 마지막 누적' 인가
    (빠진 체결 없음).
 5. 워터마크가 그 분을 지나면 봉을 내보내 Delta 에 **MERGE** (정확히 한 번 효과).
@@ -64,10 +64,10 @@ PRICE: Final = "decimal(18,2)"
 
 
 def parse_kis_raw(raw: Any) -> Any:
-    """[쓰임] Kafka 줄(``value`` 바이트 · ``timestamp`` 받은 시각) → 체결 한 건씩.
-              칸: 종목 · 영업일 · 체결 시각 글자 · 가격 · 체결량 · 누적 거래량 · 누적 거래대금 ·
-              체결 구분 · 장 구분 코드들 · ``event_time`` · ``received_ms``.
-    [이유] 숫자는 글자에서 바로 decimal · 정수로(실수를 거치지 않음). 47 칸의 배수가 아니거나
+    """[쓰임] Kafka 줄(``value`` 바이트, ``timestamp`` 받은 시각) → 체결 한 건씩.
+              칸: 종목, 영업일, 체결 시각 글자, 가격, 체결량, 누적 거래량, 누적 거래대금,
+              체결 구분, 장 구분 코드들, ``event_time``, ``received_ms``.
+    [이유] 숫자는 글자에서 바로 decimal, 정수로(실수를 거치지 않음). 47 칸의 배수가 아니거나
            머리의 건수와 다르면 그 메시지는 통째로 버린다 — 반쪽 체결을 만들지 않는다."""
     from pyspark.sql import functions as F
 
@@ -121,9 +121,9 @@ def parse_kis_raw(raw: Any) -> Any:
 
 
 def kis_stream_bars(trades: Any, watermark: str) -> Any:
-    """[쓰임] 체결 흐름 → 1 분봉 흐름. 칸: 종목 · ``trade_date`` · ``bar_time`` · ``bar_start`` ·
-              시고저종 · ``volume`` · ``trade_count`` · 첫 · 마지막 누적 거래량 · 첫 체결량 ·
-              ``acml_contiguous`` ·
+    """[쓰임] 체결 흐름 → 1 분봉 흐름. 칸: 종목, ``trade_date``, ``bar_time``, ``bar_start``,
+              시고저종, ``volume``, ``trade_count``, 첫, 마지막 누적 거래량, 첫 체결량,
+              ``acml_contiguous``,
               ``last_received_ms``.
     [이유] 중복 제거 키에 체결 시각을 넣는다 — 워터마크가 지난 시각의 상태를 Spark 가 지울 수
            있게(상태가 끝없이 늘지 않게). 같은 체결은 시각도 같으므로 결과는 누적 거래량으로만
@@ -207,7 +207,7 @@ def finalize_day(spark: Any, bootstrap: str, topic: str, day: str, run_id: str) 
     """[쓰임] 그 날 아직 표에 없는 봉만 원문 전체에서 일괄로 만들어 넣는다. 넣은 봉 수.
     [이유] 스트림은 워터마크가 창 끝을 지나야 봉을 내보내는데, 장 마지막 체결 뒤에는 시각을 밀어 줄
            체결이 없다 — 그대로 두면 마감 봉이 다음 장날까지 상태에 갇힌다. 같은 함수
-           (:func:`parse_kis_raw` · :func:`kis_stream_bars`)를 일괄 읽기에 그대로 쓰고,
+           (:func:`parse_kis_raw`, :func:`kis_stream_bars`)를 일괄 읽기에 그대로 쓰고,
            이미 나온 봉은 건드리지 않는다(빠진 봉만 넣음). 다음 날 스트림이 같은 창을 내보내도
            같은 체결이라 값이 같다(MERGE)."""
     from delta.tables import DeltaTable
@@ -236,7 +236,7 @@ def finalize_day(spark: Any, bootstrap: str, topic: str, day: str, run_id: str) 
 
 
 def run_stream(args: argparse.Namespace, recorder: RunRecorder) -> dict[str, int]:
-    """[쓰임] 스트림 질의를 띄우고, 멈추면 처리한 양 · 늦어서 버린 양 · 표 버전을 기록한다."""
+    """[쓰임] 스트림 질의를 띄우고, 멈추면 처리한 양, 늦어서 버린 양, 표 버전을 기록한다."""
     from delta.tables import DeltaTable
 
     params: dict[str, object] = {
@@ -332,7 +332,7 @@ def _dropped_by_watermark(progress: dict[str, Any]) -> int:
 
 
 def _progress_summary(progress: dict[str, Any]) -> dict[str, object]:
-    """[쓰임] 묶음 진행 정보 중 사람이 볼 것만 — 묶음 번호 · 받은 줄 · 초당 처리 · 워터마크."""
+    """[쓰임] 묶음 진행 정보 중 사람이 볼 것만 — 묶음 번호, 받은 줄, 초당 처리, 워터마크."""
     return {
         "batch": progress.get("batchId"),
         "input_rows": progress.get("numInputRows"),
@@ -357,7 +357,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--topic", default=RAW_TOPIC)
     parser.add_argument("--checkpoint-name", default="default")
     parser.add_argument(
-        "--fresh", action="store_true", help="체크포인트 · 표를 지우고 원문 처음부터"
+        "--fresh", action="store_true", help="체크포인트, 표를 지우고 원문 처음부터"
     )
     parser.add_argument(
         "--finalize-date",

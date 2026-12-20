@@ -1,27 +1,27 @@
 """국내 주식 매일 대사 — 스트림 1분봉 ↔ 분봉 조회(배치)를 분마다 맞대고 원인 이름을 붙인다(K-4).
 
-언제 쓰나: 장이 끝나고 그 날 분봉을 받아 Silver 를 다시 만든 뒤(K-2 · K-3), Spark 이미지 안에서::
+언제 쓰나: 장이 끝나고 그 날 분봉을 받아 Silver 를 다시 만든 뒤(K-2, K-3), Spark 이미지 안에서::
 
     docker compose --profile spark run --rm spark \\
         python -m mdp.reconcile.kis_daily --date 2026-10-27
 
 읽고 쓰는 것:
 - 읽기: ``<lake>/gold/kr_stream_bars_1m`` (스트림),
-  ``<lake>/silver/kr_minute_bars`` (배치, 정규장 · 마감 봉)
+  ``<lake>/silver/kr_minute_bars`` (배치, 정규장, 마감 봉)
 - 쓰기 (``<lake>/gold/``, Delta):
-  ``kr_reconcile_minutes`` (그 날 칸만 바꿔 끼움 — 종목 · 분마다 결과),
-  ``kr_reconcile_daily`` (더하기만 — 돌릴 때마다 종목 · 날 한 줄),
+  ``kr_reconcile_minutes`` (그 날 칸만 바꿔 끼움 — 종목, 분마다 결과),
+  ``kr_reconcile_daily`` (더하기만 — 돌릴 때마다 종목, 날 한 줄),
   실행 기록(작업 ``reconcile.kis_daily``)
 
 분마다 결과 (``status``):
 
 | 결과 | 뜻 |
 |---|---|
-| ``matched`` | 시가 · 고가 · 저가 · 종가 · 거래량이 모두 같다 |
-| ``stream_missing`` | 배치에만 있다 — 그 분에 체결을 하나도 못 받았다(끊김 · 시작 전 · 끝난 뒤) |
+| ``matched`` | 시가, 고가, 저가, 종가, 거래량이 모두 같다 |
+| ``stream_missing`` | 배치에만 있다 — 그 분에 체결을 하나도 못 받았다(끊김, 시작 전, 끝난 뒤) |
 | ``only_stream`` | 스트림에만 있다 |
-| ``missed_trades`` | 값이 다르고, 스트림 누적 거래량이 분 안 · 앞 분과 이어지지 않는다(놓침) |
-| ``values_differ`` | 값이 다른데 누적 거래량은 이어진다 — 분 경계 · 가격 기준 등(확인 필요) |
+| ``missed_trades`` | 값이 다르고, 스트림 누적 거래량이 분 안, 앞 분과 이어지지 않는다(놓침) |
+| ``values_differ`` | 값이 다른데 누적 거래량은 이어진다 — 분 경계, 가격 기준 등(확인 필요) |
 
 [이유] 원천에 체결 이력이 없어 배치 '정답' 은 분봉 조회다(ADR 0012). 원인은 누적 거래량으로 가른다 —
        체결 번호가 없어도 '앞 누적 + 이번 체결량 = 이번 누적' 이 깨지면 그 사이 체결을 놓친 것이다.
@@ -47,7 +47,7 @@ VALUES: Final = ("open", "high", "low", "close", "volume")
 
 
 def classify_minutes(stream: Any, batch: Any, run_id: str) -> Any:
-    """[쓰임] 그 날 스트림 봉 · 배치 봉(같은 날, 정규장 · 마감 봉) → 종목 · 분마다 결과 한 줄.
+    """[쓰임] 그 날 스트림 봉, 배치 봉(같은 날, 정규장, 마감 봉) → 종목, 분마다 결과 한 줄.
     [이유] 앞 분과의 이음(``boundary_contiguous``)도 본다 — 분 사이에 놓친 체결은 그 분 안의
            이음만으로는 보이지 않는다."""
     from pyspark.sql import Window
@@ -95,7 +95,7 @@ def classify_minutes(stream: Any, batch: Any, run_id: str) -> Any:
 
 
 def summarize(minutes: Any, run_id: str) -> Any:
-    """[쓰임] 종목 · 날마다 한 줄 — 결과별 분 수 · 스트림 첫 · 마지막 분 · 거래량 합(양쪽)."""
+    """[쓰임] 종목, 날마다 한 줄 — 결과별 분 수, 스트림 첫, 마지막 분, 거래량 합(양쪽)."""
     from pyspark.sql import functions as F
 
     counts = [

@@ -1,7 +1,7 @@
-"""조회 API 경로 시험 — 키 · DB · 레이크 없이 가짜 읽는 쪽을 끼운다.
+"""조회 API 경로 시험 — 키, DB, 레이크 없이 가짜 읽는 쪽을 끼운다.
 
-경로마다 정상 · 404 · 422 · 503 을 본다 (경로에 해당하는 것만 — /health 는 입력이 없어
-404 · 422 가 없다).
+경로마다 정상, 404, 422, 503 을 본다 (경로에 해당하는 것만 — /health 는 입력이 없어
+404, 422 가 없다).
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def test_daily_ok_with_lineage_and_string_prices(client: TestClient) -> None:
     assert body["loaded_run_id"] == str(RUN_ID)
     assert body["count"] == 3
     bar = body["bars"][0]
-    # 가격은 JSON 글자 — 끝 0 도 그대로 (실수라면 101.5 · 100 이 된다)
+    # 가격은 JSON 글자 — 끝 0 도 그대로 (실수라면 101.5, 100 이 된다)
     assert bar["m_close"] == "101.50"
     assert bar["m_open"] == "100.00"
     assert bar["raw_high"] is None
@@ -166,7 +166,7 @@ def test_minutes_ok(client: TestClient) -> None:
 
 
 def test_minutes_no_such_day_404(client: TestClient) -> None:
-    assert client.get("/v1/minutes/005930/2026-10-25").status_code == 404  # 일요일 · 봉 없음
+    assert client.get("/v1/minutes/005930/2026-10-25").status_code == 404  # 일요일, 봉 없음
     assert client.get("/v1/minutes/999999/2026-10-26").status_code == 404
 
 
@@ -231,7 +231,7 @@ def test_runs_503_when_db_down() -> None:
         assert c.get("/v1/runs").status_code == 503
 
 
-# ---------------------------------------------------------------- 읽기 전용 · 문서
+# ---------------------------------------------------------------- 읽기 전용, 문서
 @pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
 def test_no_write_methods(client: TestClient, method: str) -> None:
     for path in ("/health", "/v1/symbols", "/v1/daily/005930", "/v1/runs"):

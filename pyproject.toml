@@ -22,7 +22,7 @@ lake = [
     "psycopg[binary]>=3.2",
     "duckdb>=2.0,<3",  # 조회 층(src/mdp/query) — Delta 표를 Spark 없이 SQL 로
 ]
-# 조회 API(src/mdp/api, ADR 0013) — 호스트에서 `python -m mdp.api`. psycopg · duckdb 는 lake 와 함께 설치한다.
+# 조회 API(src/mdp/api, ADR 0013) — 호스트에서 `python -m mdp.api`. psycopg, duckdb 는 lake 와 함께 설치한다.
 api = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
@@ -34,10 +34,10 @@ dev = [
     "mypy>=1.10",
     "ruff>=0.6",
     "import-linter>=2.0",
-    # 실행 기록(src/mdp/runlog) 시험 · 타입 검사에 필요 — CI 는 dev 만 설치한다
+    # 실행 기록(src/mdp/runlog) 시험, 타입 검사에 필요 — CI 는 dev 만 설치한다
     "psycopg[binary]>=3.2",
     "duckdb>=2.0,<3",
-    # 조회 API(src/mdp/api) 시험 · 타입 검사에 필요한 것만 — uvicorn 은 `python -m mdp.api` 를 돌릴 때만 쓴다
+    # 조회 API(src/mdp/api) 시험, 타입 검사에 필요한 것만 — uvicorn 은 `python -m mdp.api` 를 돌릴 때만 쓴다
     "fastapi>=0.115",
     "psycopg_pool>=3.2",
 ]
@@ -90,7 +90,7 @@ ignore = [
 "src/mdp/spark/**" = ["N812"]
 "src/mdp/stream/**" = ["N812"]
 "src/mdp/reconcile/**" = ["N812"]
-"src/mdp/sample/**" = ["T201"]   # 사람이 읽는 시연 진행 · 확인표를 찍는다
+"src/mdp/sample/**" = ["T201"]   # 사람이 읽는 시연 진행, 확인표를 찍는다
 "tests/mdp/spark/**" = ["N812"]
 
 [tool.ruff.lint.isort]
@@ -106,7 +106,7 @@ warn_no_return = true
 show_error_codes = true
 files = ["src", "tests"]
 
-# pyspark · delta · confluent_kafka · websockets 는 Spark 이미지(docker/spark) 안에만 있다 —
+# pyspark, delta, confluent_kafka, websockets 는 Spark 이미지(docker/spark) 안에만 있다 —
 # 호스트 mypy 는 타입 정보 없이 지나간다.
 [[tool.mypy.overrides]]
 module = ["pyspark.*", "delta.*", "confluent_kafka.*", "websockets.*", "uvicorn.*"]
@@ -147,7 +147,7 @@ exclude_lines = [
 
 
 # ---------------------------------------------------------------- import-linter
-# 층 경계를 CI 에서 지킨다 — 원천 접속 창구는 레이크를 모르고, 읽는 쪽(조회 · 화면 · 복사)은 Spark 로
+# 층 경계를 CI 에서 지킨다 — 원천 접속 창구는 레이크를 모르고, 읽는 쪽(조회, 화면, 복사)은 Spark 로
 # 쓰는 쪽을 끌어오지 않는다(ADR 0003: Spark 가 쓰고 DuckDB 가 읽는다). 조회 API 는 그보다 엄격하다(ADR 0013).
 [tool.importlinter]
 root_package = "mdp"
@@ -168,13 +168,13 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "읽는 층(query · ui · serve)은 Spark 로 쓰는 층을 import 하지 않는다"
+name = "읽는 층(query, ui, serve)은 Spark 로 쓰는 층을 import 하지 않는다"
 type = "forbidden"
 source_modules = ["mdp.query", "mdp.ui", "mdp.serve"]
 forbidden_modules = ["mdp.silver", "mdp.gold", "mdp.stream", "mdp.reconcile"]
 
 [[tool.importlinter.contracts]]
-name = "조회 API(api)는 쓰는 쪽(spark · bronze · silver · gold)을 import 하지 않는다"
+name = "조회 API(api)는 쓰는 쪽(spark, bronze, silver, gold)을 import 하지 않는다"
 type = "forbidden"
 source_modules = ["mdp.api"]
 forbidden_modules = ["mdp.spark", "mdp.bronze", "mdp.silver", "mdp.gold"]

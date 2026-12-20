@@ -4,8 +4,8 @@
           줄의 모양으로.
 읽고 쓰는 것: 없음(모양만 정한다).
 
-[이유] 가격은 ``Decimal`` 을 JSON **문자열**로 내보낸다(ADR 0013 규칙 3 · ADR 0006).
-       JSON 실수로 바꾸면 소수 값이 정확히 담기지 않아 'PostgreSQL · Delta 와 글자까지 같음' 을
+[이유] 가격은 ``Decimal`` 을 JSON **문자열**로 내보낸다(ADR 0013 규칙 3, ADR 0006).
+       JSON 실수로 바꾸면 소수 값이 정확히 담기지 않아 'PostgreSQL, Delta 와 글자까지 같음' 을
        API 에서 깨게 된다.
        ``101.00`` 의 끝 0 도 그대로 남긴다(저장소 칸이 ``numeric(18,2)`` 라 모양이 정해져 있다).
 """
@@ -42,7 +42,7 @@ def _decimal_text(value: Decimal) -> str:
 
 
 Price = Annotated[Decimal, PlainSerializer(_decimal_text, return_type=str, when_used="json")]
-"""가격 · 금액 칸 — 안에서는 Decimal, JSON 으로는 글자."""
+"""가격, 금액 칸 — 안에서는 Decimal, JSON 으로는 글자."""
 
 
 class _Model(BaseModel):
@@ -51,7 +51,7 @@ class _Model(BaseModel):
 
 # ---------------------------------------------------------------- 건강
 class ComponentHealth(_Model):
-    """[쓰임] 건강 검사 한 칸 — 켜져 있나 · 한 줄 설명(주소 · 비밀번호는 싣지 않는다)."""
+    """[쓰임] 건강 검사 한 칸 — 켜져 있나, 한 줄 설명(주소, 비밀번호는 싣지 않는다)."""
 
     ok: bool
     detail: str
@@ -84,8 +84,8 @@ class SymbolsResponse(_Model):
 
 # ---------------------------------------------------------------- 일봉
 class DailyBar(_Model):
-    """[쓰임] 하루 봉 — 분봉으로 만든 값(``m_*``) · 일봉 원주가(``raw_*``) ·
-    수정주가(``adjusted_*``) · 대조 결과."""
+    """[쓰임] 하루 봉 — 분봉으로 만든 값(``m_*``), 일봉 원주가(``raw_*``),
+    수정주가(``adjusted_*``), 대조 결과."""
 
     trade_date: date
     m_open: Price
@@ -106,8 +106,8 @@ class DailyBar(_Model):
     adjusted_close: Price | None
     adjusted_volume: int | None
     result: str = Field(
-        description="분봉 ↔ 일봉 대조 결과: match_raw · match_adjusted · no_closing_bar · "
-        "price_basis_differs · no_daily · other"
+        description="분봉 ↔ 일봉 대조 결과: match_raw, match_adjusted, no_closing_bar, "
+        "price_basis_differs, no_daily, other"
     )
     volume_gap: int | None = Field(description="일봉 거래량 − 분봉 거래량 합 (일봉 없는 날은 null)")
 
@@ -138,7 +138,7 @@ class MinuteBar(_Model):
 
     bar_time: str = Field(description="봉 시각 HHMMSS (한국 시각)")
     minute_of_day: int = Field(description="자정부터 지난 분 (09:00 = 540)")
-    session: str = Field(description="regular · closing_auction · after_hours")
+    session: str = Field(description="regular, closing_auction, after_hours")
     open: Price
     high: Price
     low: Price
@@ -171,7 +171,7 @@ class RunItem(_Model):
 
     run_id: UUID
     job: str
-    status: str = Field(description="running · succeeded · failed")
+    status: str = Field(description="running, succeeded, failed")
     started_at: datetime
     finished_at: datetime | None
     seconds: float | None = Field(description="걸린 시간(초) — 아직 도는 중이면 null")

@@ -1,11 +1,11 @@
-"""실행 기록 남기기 — 작업 시작 · 산출물 · 끝을 기록하는 창구와 ``with`` 한 줄로 쓰는 도우미.
+"""실행 기록 남기기 — 작업 시작, 산출물, 끝을 기록하는 창구와 ``with`` 한 줄로 쓰는 도우미.
 
 언제 쓰나: 파이프라인 명령이 ``with record_run(recorder, job, params) as run:`` 으로 감싸고, 파일을
           만들거나 확인할 때마다 ``run.add(Artifact(...))`` 를 부른다.
-읽고 쓰는 것: PostgreSQL ``pipeline_runs`` · ``run_artifacts`` (:class:`PostgresRecorder`), git
-              커밋(``git rev-parse`` · ``git status``, 읽기만).
+읽고 쓰는 것: PostgreSQL ``pipeline_runs``, ``run_artifacts`` (:class:`PostgresRecorder`), git
+              커밋(``git rev-parse``, ``git status``, 읽기만).
 
-[이유] 기록하는 방법(PostgreSQL · 아무것도 안 함 · 시험용 메모리)을 :class:`RunRecorder` 모양 하나로
+[이유] 기록하는 방법(PostgreSQL, 아무것도 안 함, 시험용 메모리)을 :class:`RunRecorder` 모양 하나로
        맞춰, 파이프라인 코드는 어디에 기록되는지 모른 채 같은 코드로 돈다(의존성 주입).
 """
 
@@ -53,7 +53,7 @@ class RunStatus(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Artifact:
-    """[쓰임] 작업이 만든 · 확인한 것 하나 — ``run_artifacts`` 한 줄."""
+    """[쓰임] 작업이 만든, 확인한 것 하나 — ``run_artifacts`` 한 줄."""
 
     path: str
     layer: str
@@ -80,7 +80,7 @@ class RunStart:
 
 
 class RunRecorder(Protocol):
-    """[쓰임] 기록 창구의 모양 — 시작 · 산출물 더하기 · 끝."""
+    """[쓰임] 기록 창구의 모양 — 시작, 산출물 더하기, 끝."""
 
     def start(self, run: RunStart) -> None: ...
 
@@ -191,7 +191,7 @@ class PostgresRecorder:
         peak_memory: int | None,
         error: str | None,
     ) -> None:
-        """[쓰임] 그 작업 줄의 상태 · 끝난 시각 · 최대 메모리 · 오류를 채운다."""
+        """[쓰임] 그 작업 줄의 상태, 끝난 시각, 최대 메모리, 오류를 채운다."""
         self._connection.execute(
             "UPDATE pipeline_runs SET status = %s, finished_at = %s, peak_memory_bytes = %s,"
             " error = %s WHERE run_id = %s",
@@ -287,7 +287,7 @@ def record_run(
     """[쓰임] ``with record_run(recorder, "bronze.fetch", {...}) as run:`` — 블록이 끝나면 성공,
               예외가 나면 실패(오류 한 줄)로 기록하고 예외는 그대로 다시 던진다.
     [이유] 기록을 빠뜨리거나 실패를 성공으로 남기는 실수를 작업마다 막으려고 한 곳에 모았다."""
-    # 1 단계: 시작 기록 — 누가(코드 버전 · 컴퓨터) 무엇을(작업 · 인자) 언제.
+    # 1 단계: 시작 기록 — 누가(코드 버전, 컴퓨터) 무엇을(작업, 인자) 언제.
     run = RunStart(
         run_id=uuid.uuid4(),
         job=job,
@@ -298,7 +298,7 @@ def record_run(
         host=platform.node() or os.environ.get("COMPUTERNAME", "unknown"),
     )
     recorder.start(run)
-    # 2 단계: 작업을 돌리고, 끝나는 방식(정상 · 예외)에 따라 끝 기록.
+    # 2 단계: 작업을 돌리고, 끝나는 방식(정상, 예외)에 따라 끝 기록.
     try:
         yield RunHandle(run.run_id, recorder)
     except BaseException as exc:

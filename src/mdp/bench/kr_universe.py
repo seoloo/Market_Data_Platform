@@ -1,26 +1,26 @@
-"""벤치마크 — 국내 주식 유니버스 생존 편향 셈을 DuckDB 와 Spark 로 해서 답 · 시간을 맞댄다.
+"""벤치마크 — 국내 주식 유니버스 생존 편향 셈을 DuckDB 와 Spark 로 해서 답, 시간을 맞댄다.
 
 언제 쓰나: 유니버스 Silver(:mod:`mdp.silver.kr_universe`)가 있을 때, 호스트에서 (Spark 쪽은 이
            명령이 Docker 로 띄운다)::
 
     python -m mdp.bench.kr_universe --rounds 3
 
-읽고 쓰는 것: ``silver/kr_universe_prices`` (348 만 줄, 969 종목, 2007 ~ 2026) ·
+읽고 쓰는 것: ``silver/kr_universe_prices`` (348 만 줄, 969 종목, 2007 ~ 2026),
               ``silver/kr_listings`` (Delta, 읽기만)
               → 보고 ``<lake>/_reports/bench/kr-universe.json``.
 
-과제: Gold ``kr_survivorship_yearly`` 와 같은 셈 — 해마다 연초 종목 수 · 그 해 폐지 수 · 전체 평균
-수익률과 생존 종목만의 평균 · 중앙값. Spark 쪽은 Gold 가 실제로 쓰는 함수
+과제: Gold ``kr_survivorship_yearly`` 와 같은 셈 — 해마다 연초 종목 수, 그 해 폐지 수, 전체 평균
+수익률과 생존 종목만의 평균, 중앙값. Spark 쪽은 Gold 가 실제로 쓰는 함수
 (:func:`mdp.gold.kr_universe.survivorship_yearly`)를 그대로, DuckDB 쪽은 같은 정의를 SQL 로 따로
 적었다(:data:`SURVIVORSHIP_SQL`).
 
-비교 규칙: 정수 칸은 정확히, 실수 칸은 상대 오차 1e-9 안(두 엔진이 decimal 나눗셈 · 평균을 다른
+비교 규칙: 정수 칸은 정확히, 실수 칸은 상대 오차 1e-9 안(두 엔진이 decimal 나눗셈, 평균을 다른
 정밀도로 한다).
 
 시간: 판마다 엔진 안에서 '표 읽기 → 셈 → 결과 가져오기' 만 잰다. Spark 세션을 띄우는 시간과 Docker
 컨테이너를 띄우는 시간은 따로 적는다.
 
-[이유] 'Spark 와 DuckDB 를 왜 둘 다 쓰나' 를 말이 아니라 같은 자료 · 같은 답 · 시간으로 보인다
+[이유] 'Spark 와 DuckDB 를 왜 둘 다 쓰나' 를 말이 아니라 같은 자료, 같은 답, 시간으로 보인다
        (ADR 0003).
 """
 

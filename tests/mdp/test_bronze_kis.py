@@ -1,6 +1,6 @@
-"""국내 주식 Bronze 받기 시험 — 휴장일 · 일봉 · 분봉의 이어 받기, 장 안 열린 날, 멱등, 반쪽 없음.
+"""국내 주식 Bronze 받기 시험 — 휴장일, 일봉, 분봉의 이어 받기, 장 안 열린 날, 멱등, 반쪽 없음.
 
-가짜 한국투자증권(httpx.MockTransport)과 지어낸 응답만 쓴다(실제 네트워크 · 키 없음). 가짜 원천은
+가짜 한국투자증권(httpx.MockTransport)과 지어낸 응답만 쓴다(실제 네트워크, 키 없음). 가짜 원천은
 실제로 확인한 동작을 흉내 낸다: 분봉은 물은 시각부터 거슬러 최대 120 개, 09:00 ~ 15:30 과 16:01 ~
 18:00,
 장이 안 열린 날을 물으면 그 전 거래일 분봉.
@@ -229,7 +229,7 @@ def test_unfinished_day_is_not_fetched(tmp_path: Path) -> None:
     assert result.status is UnitStatus.NOT_READY and fake.queries == []
 
 
-# ------------------------------------------------------------------ 휴장일 · 일봉
+# ------------------------------------------------------------------ 휴장일, 일봉
 
 
 def test_holiday_month_stops_after_month_end(tmp_path: Path) -> None:
@@ -263,7 +263,7 @@ def test_daily_rows_outside_month_are_refused(tmp_path: Path) -> None:
         _run(fake, tmp_path, [Unit(Kind.DAILY, date(2018, 5, 1), "005930", Price.RAW)])
 
 
-# ------------------------------------------------------------------ 멱등 · 대조
+# ------------------------------------------------------------------ 멱등, 대조
 
 
 def test_second_run_asks_nothing_and_manifest_is_stable(tmp_path: Path) -> None:

@@ -5,14 +5,14 @@
     python -m mdp.serve.kr_daily
 
 읽고 쓰는 것: ``<lake>/gold/kr_daily_from_minutes`` (DuckDB 로 읽기) → PostgreSQL ``gold_kr_daily``
-              (표 전체를 지우고 다시 넣음) · 실행 기록(작업 ``serve.kr_daily``, 체크섬 · 행 수 ·
+              (표 전체를 지우고 다시 넣음), 실행 기록(작업 ``serve.kr_daily``, 체크섬, 행 수,
               복사한 Delta 버전).
 
 흐름:
 1. PostgreSQL 마이그레이션 적용(표가 없으면 만든다).
 2. DuckDB 가 PostgreSQL 을 붙여(ATTACH) **한 트랜잭션** 안에서 표를 비우고 Delta 의 최신 버전을
    넣는다 — 중간에 실패하면 지우기까지 되돌아가 반쪽 복사가 남지 않는다.
-3. 같은 행을 같은 순서 · 같은 글자 모양으로 이어 붙인 SHA-256 을 **Delta 쪽(DuckDB)** 과
+3. 같은 행을 같은 순서, 같은 글자 모양으로 이어 붙인 SHA-256 을 **Delta 쪽(DuckDB)** 과
    **PostgreSQL 쪽(자체 SQL)** 에서 따로 계산해 비교한다. 다르면 :class:`DataIntegrityError`.
 
 [이유] 같은 데이터가 두 곳에 있으면 어긋날 수 있다 — 원본은 Delta 하나로 정하고, 복사본은 복사할
@@ -63,15 +63,15 @@ COLUMNS: Final = (
     "result",
     "volume_gap",
 )
-"""복사하고 체크섬에 넣는 칸 (복사 정보 ``gold_version`` · ``loaded_run_id`` 는 빼고 데이터만)."""
+"""복사하고 체크섬에 넣는 칸 (복사 정보 ``gold_version``, ``loaded_run_id`` 는 빼고 데이터만)."""
 ORDER: Final = "symbol, trade_date"
 
 
 def row_text_sql(text_type: str) -> str:
     """[쓰임] 한 행 → 글자 하나 (칸 사이 ``|``, 빈 값은 ``∅``).
-              ``text_type`` 은 DuckDB ``VARCHAR`` · PostgreSQL ``text``.
-    [이유] 두 엔진이 numeric(18,2) · bigint · boolean · date 를 글자로 바꾸는 모양이 같다
-           (``101.00`` · ``true`` · ``2026-10-26``). 빈 값을 표시해 '빈 칸이 어디였나' 도 해시에
+              ``text_type`` 은 DuckDB ``VARCHAR``, PostgreSQL ``text``.
+    [이유] 두 엔진이 numeric(18,2), bigint, boolean, date 를 글자로 바꾸는 모양이 같다
+           (``101.00``, ``true``, ``2026-10-26``). 빈 값을 표시해 '빈 칸이 어디였나' 도 해시에
            들어가게 한다(그냥 이어 붙이면 빈 칸이 사라져 다른 행이 같은 글자가 될 수 있다)."""
     parts = ", ".join(f"coalesce(CAST({c} AS {text_type}), '∅')" for c in COLUMNS)
     return f"concat_ws('|', {parts})"

@@ -1,17 +1,17 @@
 """키 없는 샘플 시연 — 명령 하나로 Bronze → Silver → 검산 → Gold (→ Kafka 재생 → 스트림 봉 → 대사).
 
-언제 쓰나: 저장소를 받은 사람이 키 · 실제 자료 없이 파이프라인 전체를 돌려 볼 때, 호스트에서::
+언제 쓰나: 저장소를 받은 사람이 키, 실제 자료 없이 파이프라인 전체를 돌려 볼 때, 호스트에서::
 
     python -m mdp.sample.demo                # 배치만
-    python -m mdp.sample.demo --with-stream  # + Kafka 재생 · 스트림 1분봉 · 대사
+    python -m mdp.sample.demo --with-stream  # + Kafka 재생, 스트림 1분봉, 대사
 
-읽고 쓰는 것: ``data/sample/`` 아래에만 (Bronze · 레이크 · 정답지 · 결과 ``result.json``) ·
+읽고 쓰는 것: ``data/sample/`` 아래에만 (Bronze, 레이크, 정답지, 결과 ``result.json``),
               Kafka 샘플 토픽(``--with-stream``).
-              진짜 레이크 · 진짜 원문 토픽 · 실행 기록은 건드리지 않는다.
+              진짜 레이크, 진짜 원문 토픽, 실행 기록은 건드리지 않는다.
 
-흐름 — 단계마다 **진짜 자료에 쓰는 명령 그대로** 부른다(다른 것은 레이크 위치 · 토픽뿐):
+흐름 — 단계마다 **진짜 자료에 쓰는 명령 그대로** 부른다(다른 것은 레이크 위치, 토픽뿐):
 1. 샘플 만들기(:mod:`mdp.sample.generate`) — 가짜 원천 + 진짜 받기 코드 → Bronze, 정답지.
-2. Silver · Gold (Spark 컨테이너, ``mdp.silver.kr_stocks`` · ``mdp.gold.kr_stocks``).
+2. Silver, Gold (Spark 컨테이너, ``mdp.silver.kr_stocks``, ``mdp.gold.kr_stocks``).
 3. DuckDB 검산(``mdp.query.check_kr``) — 실패하면 멈춘다.
 4. 정답지 확인(:mod:`mdp.sample.verify`).
 5. (``--with-stream``) Kafka 켜기 → 재생(:mod:`mdp.sample.replay`) → ``mdp.stream.kis_bars``
@@ -41,7 +41,7 @@ __all__ = ["main", "run_demo"]
 
 
 def _point_to_sample() -> None:
-    """[쓰임] 이 프로세스와 Docker 단계가 샘플 레이크 · Bronze 를 보게 한다."""
+    """[쓰임] 이 프로세스와 Docker 단계가 샘플 레이크, Bronze 를 보게 한다."""
     os.environ["MDP_LAKE_ROOT"] = str(SAMPLE_ROOT / "lake")
     os.environ["MDP_BRONZE_ROOT"] = str(SAMPLE_ROOT / "bronze")
     os.environ.pop("MDP_PG_DSN", None)
@@ -120,7 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """[쓰임] 명령줄 — 모두 맞으면 종료 코드 0."""
     setup_cli_logging()
     parser = argparse.ArgumentParser(prog="python -m mdp.sample.demo")
-    parser.add_argument("--with-stream", action="store_true", help="Kafka 재생 · 스트림 · 대사까지")
+    parser.add_argument("--with-stream", action="store_true", help="Kafka 재생, 스트림, 대사까지")
     args = parser.parse_args(argv)
     started = time.perf_counter()
     checks = run_demo(args.with_stream)

@@ -1,6 +1,6 @@
-"""한국투자증권 실시간 시험 — 체결 글자 읽기 · 구독 메시지 · 받기.
+"""한국투자증권 실시간 시험 — 체결 글자 읽기, 구독 메시지, 받기.
 
-가짜 웹소켓 · 가짜 Kafka 만 쓴다(키 없음).
+가짜 웹소켓, 가짜 Kafka 만 쓴다(키 없음).
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def ack(ok: bool = True, symbol: str = "005930") -> str:
     )
 
 
-# ------------------------------------------------------------------ 글자 읽기 · 구독 메시지
+# ------------------------------------------------------------------ 글자 읽기, 구독 메시지
 
 
 def test_subscribe_message_shape() -> None:
@@ -81,7 +81,7 @@ def test_subscribe_message_shape() -> None:
 @pytest.mark.parametrize("tr_id", ["H0STCNI0", "H0STCNI9", "H0UNCNT0", "H0STASP0"])
 def test_other_realtime_trs_are_refused(tr_id: str) -> None:
     with pytest.raises(ForbiddenRequestError):
-        subscribe_message("A", "005930", tr_id=tr_id)  # 체결통보 · 통합 · 호가는 아직 안 씀
+        subscribe_message("A", "005930", tr_id=tr_id)  # 체결통보, 통합, 호가는 아직 안 씀
 
 
 def test_bad_symbol_is_refused() -> None:

@@ -4,12 +4,12 @@
 
     python -m mdp.sample.generate
 
-읽고 쓰는 것: ``data/sample/`` 아래에만 — ``bronze/`` (Bronze, 진짜와 같은 모양) ·
-              ``manifests/kis.csv`` (받은 목록) · ``expected.json`` (정답지). 다시 만들면 지우고
+읽고 쓰는 것: ``data/sample/`` 아래에만 — ``bronze/`` (Bronze, 진짜와 같은 모양),
+              ``manifests/kis.csv`` (받은 목록), ``expected.json`` (정답지). 다시 만들면 지우고
               처음부터(지우기 전에 그 폴더가 ``data/`` 아래이고 정답지가 있는지 본다).
 
 [이유] 정답지는 **결함을 넣은 쪽이 아는 것**으로 적는다 — Silver 규칙을 여기서 다시 짜지 않는다.
-       예: '0 원 봉 하나를 넣었다 → 격리 non_positive_price 1 줄 · 그 분은 빈 구간 1 분'.
+       예: '0 원 봉 하나를 넣었다 → 격리 non_positive_price 1 줄, 그 분은 빈 구간 1 분'.
 """
 
 from __future__ import annotations

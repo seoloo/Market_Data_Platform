@@ -1,11 +1,11 @@
 """받아 둔 자료 들여오기 — 미리 받아 둔 폴더의 파일을 고치지 않고 Bronze 로 복사한다(K-2 ①).
 
-언제 쓰나: 한 번. 미리 받아 정리해 둔 국내 종목 목록 원문 폴더(KRX KIND 상장 · 상장폐지 목록,
-          가격 · 수급 · 배당 파일)를 새로 받지 않고 쓰려 할 때.
+언제 쓰나: 한 번. 미리 받아 정리해 둔 국내 종목 목록 원문 폴더(KRX KIND 상장, 상장폐지 목록,
+          가격, 수급, 배당 파일)를 새로 받지 않고 쓰려 할 때.
 읽고 쓰는 것:
 - 읽기: ``--source`` 폴더의 파일 (실행 기록 ``*.log`` 는 빼고)
 - 쓰기: Bronze ``<root>/imported/<이름>/`` (파일 그대로)과 ``_SUCCESS.json``
-  (출처 · 파일마다 크기 · SHA-256), 체크섬 목록 ``manifests/bronze/imported.csv``
+  (출처, 파일마다 크기, SHA-256), 체크섬 목록 ``manifests/bronze/imported.csv``
 
 사용 예::
 
@@ -13,7 +13,7 @@
         --name kr_stocks/research/kr_stocks
 
 [이유] 이 파일들은 API 응답 원문이 아니라 이전 수집 스크립트가 다시 정리해 쓴
-       CSV · JSON 이다. 그래서 '원천 응답' 과 섞지 않고 ``imported/`` 아래에 두고, 출처(받아 둔
+       CSV, JSON 이다. 그래서 '원천 응답' 과 섞지 않고 ``imported/`` 아래에 두고, 출처(받아 둔
        폴더의 git 커밋)를 완료 표시에 적는다. 내용은 한 글자도 바꾸지 않는다 — 바꾸는 일은
        Silver 가 한다(ADR 0001).
 """
@@ -184,7 +184,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """[쓰임] 명령줄 실행 — 들여오고, 체크섬 목록 · 실행 기록을 남긴다."""
+    """[쓰임] 명령줄 실행 — 들여오고, 체크섬 목록, 실행 기록을 남긴다."""
     setup_cli_logging()
     args = _build_parser().parse_args(argv)
     bronze_root: Path = args.root or default_bronze_root()

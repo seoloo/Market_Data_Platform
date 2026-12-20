@@ -1,21 +1,21 @@
 """상태 화면 그리기 — :class:`~mdp.ui.data.PageData` → HTML 한 장.
 
-글자 · 표 · SVG 그래프만, 외부 파일 없음.
+글자, 표, SVG 그래프만, 외부 파일 없음.
 
-언제 쓰나: :mod:`mdp.ui.report` 가 부른다. 순수 함수 — 파일 · 네트워크 · 시계를 만지지 않는다.
+언제 쓰나: :mod:`mdp.ui.report` 가 부른다. 순수 함수 — 파일, 네트워크, 시계를 만지지 않는다.
 읽고 쓰는 것: 없음.
 
 그리는 것 (위에서 아래로):
-1. 한눈에 — 마지막 실행 · 표 수 · 행 수 · 대사 일치율
+1. 한눈에 — 마지막 실행, 표 수, 행 수, 대사 일치율
 2. 작업별 마지막 실행 (상태는 아이콘 + 글자, 색만으로 말하지 않는다)
-3. Delta 표 — 버전 · 행 수 · 마지막 커밋
-4. Silver 품질 — 날 대조 · 격리 · 빈 곳
+3. Delta 표 — 버전, 행 수, 마지막 커밋
+4. Silver 품질 — 날 대조, 격리, 빈 곳
 5. Gold = 공식 1분봉 — 날마다 칸마다 같은 분 비율 (막대)
 6. 매일 대사 — 날마다 분 구성 (100% 누적 막대 + 범례 + 표)
 7. 최근 실행 기록
 
-[이유] 값 · 이름은 모두 이스케이프한다(표 이름 · 오류 문구가 HTML 로 해석되지 않게).
-       색은 역할 토큰으로만 쓰고 밝은 · 어두운 화면 값을 따로 둔다. 범주 색은 정해진 순서로만
+[이유] 값, 이름은 모두 이스케이프한다(표 이름, 오류 문구가 HTML 로 해석되지 않게).
+       색은 역할 토큰으로만 쓰고 밝은, 어두운 화면 값을 따로 둔다. 범주 색은 정해진 순서로만
        붙이고(돌려 쓰지 않음), 상태 색은 상태에만 쓴다.
 """
 
@@ -199,7 +199,7 @@ def _or_error(section: Section, draw: str) -> str:
 def _segment_widths(values: Sequence[float], width: float, min_w: float = 5.0) -> list[float]:
     """[쓰임] 누적 막대 칸 너비 — 0 이 아닌 칸은 적어도 ``min_w`` px (작은 원인이 사라지지 않게).
     [이유] 1,440 분 중 6 분(0.4%)은 비례로 그리면 3px 도 안 돼 보이지 않는다. 작은 칸을 늘린 만큼
-           큰 칸에서 비례로 줄인다. 정확한 값은 풍선 글 · 표에 있다."""
+           큰 칸에서 비례로 줄인다. 정확한 값은 풍선 글, 표에 있다."""
     total = sum(values) or 1.0
     raw = [width * v / total for v in values]
     small = [v > 0 and r < min_w for v, r in zip(values, raw, strict=True)]
@@ -231,7 +231,7 @@ def _stacked_rows(
             seg_w = max(w - 2, 1)  # 2px 틈
             parts.append(
                 f'<rect class="mark" x="{x:.1f}" y="{y}" width="{seg_w:.1f}" height="{row_h}"'
-                f' rx="3" fill="var(--series-{slot})"><title>{escape(label)} · {escape(name)}'
+                f' rx="3" fill="var(--series-{slot})"><title>{escape(label)}, {escape(name)}'
                 f" {value:,.0f}{unit} ({100 * value / total:.1f}%)</title></rect>"
             )
             x += w
@@ -260,25 +260,25 @@ def _tiles(data: PageData) -> str:
         (
             "마지막 실행",
             _badge(last["status"]) if last else "—",
-            escape(f"{last['job']} · {_fmt(last['started_at'])}") if last else "실행 기록 없음",
+            escape(f"{last['job']}, {_fmt(last['started_at'])}") if last else "실행 기록 없음",
         ),
-        ("Delta 표", escape(_fmt(len(data.tables))), "Silver · Gold"),
+        ("Delta 표", escape(_fmt(len(data.tables))), "Silver, Gold"),
         (
             "국내 분봉",
             escape(_fmt(rows_by_table.get("silver/kr_minute_bars"))),
-            "한국투자증권 · 봉",
+            "한국투자증권, 봉",
         ),
         (
             "국내 유니버스",
             escape(_fmt(rows_by_table.get("silver/kr_universe_prices"))),
-            "상장폐지 포함 · 가격 줄",
+            "상장폐지 포함, 가격 줄",
         ),
         (
             "실시간 대사 (최근)",
             escape(f"{100 * int(latest['matched']) / int(latest['minutes']):.1f}%")
             if latest and latest["minutes"]
             else "—",
-            escape(f"{latest['symbol']} {latest['trade_date']} · 같은 분")
+            escape(f"{latest['symbol']} {latest['trade_date']}, 같은 분")
             if latest
             else "대사 기록 없음",
         ),
@@ -295,8 +295,8 @@ def _tiles(data: PageData) -> str:
 
 
 def _kr_sections(s: dict[str, Section]) -> list[str]:
-    """[쓰임] 국내 주식(주 원천) 영역들 — 분봉 = 일봉 대조 · 날 감사 · 시장 전체 빈 구간 · 수정주가
-    사건 · 생존 편향 · 실시간 대사. 표가 없는 영역은 '아직 없음'."""
+    """[쓰임] 국내 주식(주 원천) 영역들 — 분봉 = 일봉 대조, 날 감사, 시장 전체 빈 구간, 수정주가
+    사건, 생존 편향, 실시간 대사. 표가 없는 영역은 '아직 없음'."""
     check = s.get("kr_daily_check", MISSING)
     by_symbol: dict[str, dict[str, int]] = {}
     for r in check.rows:
@@ -341,7 +341,7 @@ def _kr_sections(s: dict[str, Section]) -> list[str]:
         ),
         _section(
             "국내 주식 — 분봉 날 감사",
-            "종목마다 받은 날 · 마감 봉 없는 날 · 달력은 쉬는 날인데 분봉이 있는 날 · 장 후 봉 수.",
+            "종목마다 받은 날, 마감 봉 없는 날, 달력은 쉬는 날인데 분봉이 있는 날, 장 후 봉 수.",
             _or_error(
                 audit,
                 _table(
@@ -390,7 +390,7 @@ def _kr_sections(s: dict[str, Section]) -> list[str]:
         ),
         _section(
             "국내 주식 — 수정주가 사건",
-            "원주가 ÷ 수정주가 비율이 앞 거래일보다 0.2% 넘게 바뀐 날 (분할 · 분배락)."
+            "원주가 ÷ 수정주가 비율이 앞 거래일보다 0.2% 넘게 바뀐 날 (분할, 분배락)."
             " 가장 큰 배수 = 분할 비율.",
             _or_error(
                 events,
@@ -410,7 +410,7 @@ def _kr_sections(s: dict[str, Section]) -> list[str]:
         _section(
             "국내 주식 — 생존 편향",
             "해마다 연초 종목 전체의 평균 수익률 vs 지금도 상장된 종목만의 평균 (상장폐지 종목 포함"
-            " 유니버스, 수정주가 종가 · 단순 평균). 차이 = 생존 편향(%p, 아래쪽 어림).",
+            " 유니버스, 수정주가 종가, 단순 평균). 차이 = 생존 편향(%p, 아래쪽 어림).",
             _or_error(
                 survivorship,
                 _table(
@@ -437,7 +437,7 @@ def _kr_sections(s: dict[str, Section]) -> list[str]:
         ),
         _section(
             "국내 주식 — 실시간 대사",
-            "장 마감 뒤 스트림 1분봉 ↔ 분봉 조회 (정규장 · 마감 봉). 놓친 체결은 누적 거래량이"
+            "장 마감 뒤 스트림 1분봉 ↔ 분봉 조회 (정규장, 마감 봉). 놓친 체결은 누적 거래량이"
             " 끊긴 것으로 가른다.",
             _or_error(
                 reconcile,
@@ -500,7 +500,7 @@ def render(data: PageData) -> str:
     body = [
         "<header><h1>Market Data Platform — 파이프라인 상태</h1>"
         "<p>원천: 국내 주식(한국투자증권 Open API, 시세 조회만)</p>"
-        f"<p>{escape(_fmt(data.generated_at))} 기준 · 레이크 <code>{escape(lake)}</code></p>"
+        f"<p>{escape(_fmt(data.generated_at))} 기준, 레이크 <code>{escape(lake)}</code></p>"
         "</header>",
         _tiles(data),
         *_kr_sections(s),
@@ -526,7 +526,7 @@ def render(data: PageData) -> str:
         ),
         _section(
             "Delta 표",
-            "Silver · Gold 표의 최신 버전과 행 수 (DuckDB 로 읽음, Spark 없이).",
+            "Silver, Gold 표의 최신 버전과 행 수 (DuckDB 로 읽음, Spark 없이).",
             tables_html,
         ),
         _section(
@@ -549,7 +549,7 @@ def render(data: PageData) -> str:
             ),
         ),
         "<footer>만든 곳: <code>python -m mdp.ui.report</code> — 읽기만 한다."
-        " 주문 · 계좌 기능은 없다.</footer>",
+        " 주문, 계좌 기능은 없다.</footer>",
     ]
     return (
         '<!doctype html><html lang="ko"><head><meta charset="utf-8">'

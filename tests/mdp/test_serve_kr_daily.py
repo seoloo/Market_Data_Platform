@@ -1,7 +1,7 @@
 """Gold → PostgreSQL 복사 시험.
 
 - 행을 글자로 바꾸는 모양은 늘 본다(DuckDB).
-- 실제 복사 · 체크섬은 PostgreSQL(``MDP_TEST_PG_DSN``)과 실제 Gold 표가 모두 있을 때만 돈다.
+- 실제 복사, 체크섬은 PostgreSQL(``MDP_TEST_PG_DSN``)과 실제 Gold 표가 모두 있을 때만 돈다.
   시험마다 새 스키마에 써서 실제 조회용 표를 건드리지 않는다.
 """
 

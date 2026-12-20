@@ -1,11 +1,11 @@
-"""상태 화면에 들어갈 숫자 읽기 — Delta 표는 DuckDB 로, 실행 기록 · 대사는 PostgreSQL 에서.
+"""상태 화면에 들어갈 숫자 읽기 — Delta 표는 DuckDB 로, 실행 기록, 대사는 PostgreSQL 에서.
 
 언제 쓰나: :mod:`mdp.ui.report` 가 화면을 만들 때. 읽기만 한다.
-읽고 쓰는 것: ``<lake>/silver/*`` · ``<lake>/gold/*`` Delta 표 · PostgreSQL ``pipeline_runs``
+읽고 쓰는 것: ``<lake>/silver/*``, ``<lake>/gold/*`` Delta 표, PostgreSQL ``pipeline_runs``
 (읽기만).
 
 [이유] 영역마다 따로 읽고, 실패하면 그 영역에만 이유를 남긴다 — 표 하나가 없거나 DB 가 꺼져 있어도
-       나머지 화면은 나온다(아직 만들지 않은 단계가 있는 레이크 · 키 없는 샘플에서도 열리게).
+       나머지 화면은 나온다(아직 만들지 않은 단계가 있는 레이크, 키 없는 샘플에서도 열리게).
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ LAYERS = ("silver", "gold")
 
 @dataclass(frozen=True, slots=True)
 class DeltaTable:
-    """[쓰임] Delta 표 하나의 겉모습 — 계층 · 이름 · 최신 버전 · 마지막 커밋."""
+    """[쓰임] Delta 표 하나의 겉모습 — 계층, 이름, 최신 버전, 마지막 커밋."""
 
     layer: str
     name: str
@@ -59,7 +59,7 @@ class PageData:
 
 
 def _last_commit(log_dir: Path) -> tuple[int, datetime | None, str]:
-    """[쓰임] ``_delta_log`` 에서 최신 버전 번호 · 그 커밋 시각 · 작업 이름 (예: WRITE · MERGE)."""
+    """[쓰임] ``_delta_log`` 에서 최신 버전 번호, 그 커밋 시각, 작업 이름 (예: WRITE, MERGE)."""
     commits = sorted(p for p in log_dir.glob("*.json") if p.stem.isdigit())
     if not commits:
         raise FileNotFoundError(f"Delta 커밋이 없다: {log_dir}")
@@ -75,7 +75,7 @@ def _last_commit(log_dir: Path) -> tuple[int, datetime | None, str]:
 
 
 def delta_tables(root: Path) -> list[DeltaTable]:
-    """[쓰임] 레이크에 있는 Silver · Gold Delta 표 목록 (행 수 없이 — 로그만 읽어 빠르다)."""
+    """[쓰임] 레이크에 있는 Silver, Gold Delta 표 목록 (행 수 없이 — 로그만 읽어 빠르다)."""
     found = []
     for layer in LAYERS:
         folder = root / layer
@@ -147,7 +147,7 @@ PG_SQL = {
                code_version, params ->> 'symbol' AS symbol, error
         FROM pipeline_runs WHERE {runs_filter} ORDER BY started_at DESC LIMIT 25""",
 }
-"""``{runs_filter}`` 는 이 레이크의 종목으로 거르는 조건 (PostgreSQL 은 진짜 · 샘플 레이크가 함께
+"""``{runs_filter}`` 는 이 레이크의 종목으로 거르는 조건 (PostgreSQL 은 진짜, 샘플 레이크가 함께
 쓴다 — 샘플 화면에 진짜 실행이 섞이지 않게). 종목이 없는 실행(받기 등의 일부)은 늘 보인다."""
 
 

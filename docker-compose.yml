@@ -1,6 +1,6 @@
 # Market Data Platform 로컬 서비스 — 필요한 것만 프로필로 켠다 (단일 PC, README 그림 2).
 #
-#   docker compose --profile db up -d      # 로컬 PostgreSQL (실행 기록 · 감사 결과 · 조회용 표)
+#   docker compose --profile db up -d      # 로컬 PostgreSQL (실행 기록, 감사 결과, 조회용 표)
 #   docker compose --profile db down       # 끄기 (자료는 이름 있는 볼륨 mdp_pg 에 남는다)
 #   docker compose --profile spark build   # Spark + Delta 이미지 만들기 (한 번)
 #   docker compose run --rm spark python -m mdp.silver.kr_stocks
@@ -10,7 +10,7 @@
 #   - 포트 56432: 같은 PC 의 다른 프로젝트 PostgreSQL(55432 등)과 겹치지 않게 골랐다.
 # 레이크 위치 (호스트 → 컨테이너):
 #   - MDP_BRONZE_ROOT (기본 ./data/lake/bronze) → /lake/bronze  읽기만 — Bronze 는 Spark 가 바꾸지 않는다
-#   - MDP_LAKE_ROOT   (기본 ./data/lake)        → /lake         Silver · Gold Delta 표를 쓴다
+#   - MDP_LAKE_ROOT   (기본 ./data/lake)        → /lake         Silver, Gold Delta 표를 쓴다
 #   docker compose --profile airflow up -d # Airflow (PostgreSQL 도 함께 켠다) — 화면 http://127.0.0.1:58090
 #   docker compose --profile stream up -d  # Kafka 1 대 (체결 원문 토픽) — 컨테이너끼리 kafka:9092,
 #                                          #   이 PC 에서 127.0.0.1:57092
@@ -60,7 +60,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
-  # 조회 API(E-1, ADR 0013) — 읽기 전용. 일봉 · 실행 기록은 PostgreSQL(읽기 전용 역할 mdp_reader),
+  # 조회 API(E-1, ADR 0013) — 읽기 전용. 일봉, 실행 기록은 PostgreSQL(읽기 전용 역할 mdp_reader),
   # 분봉은 레이크의 Delta 를 DuckDB 로 읽는다(레이크는 읽기 전용으로 붙인다). 이 PC(127.0.0.1)에서만 열린다 —
   # 인증이 없다. PostgreSQL 은 `--profile db` 로 따로 켠다(켜지 않아도 분봉 경로는 산다).
   # mdp_reader 는 마이그레이션 008 이 만든다: python -m mdp.serve.kr_daily 가 적용한다.
@@ -81,7 +81,7 @@ services:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
-  # Airflow 자체 기록(DAG 실행 · 작업 상태)을 담을 DB 'airflow' 를 같은 PostgreSQL 에 만든다(이미 있으면 그대로).
+  # Airflow 자체 기록(DAG 실행, 작업 상태)을 담을 DB 'airflow' 를 같은 PostgreSQL 에 만든다(이미 있으면 그대로).
   airflow-db-init:
     image: postgres:17.6
     profiles: ["airflow"]
@@ -96,7 +96,7 @@ services:
         psql -h postgres -U mdp -d mdp -tc "SELECT 1 FROM pg_database WHERE datname = 'airflow'"
         | grep -q 1 || psql -h postgres -U mdp -d mdp -c "CREATE DATABASE airflow"
 
-  # Airflow 한 컨테이너(standalone: 스케줄러 · 화면 · DAG 처리기). 화면은 http://127.0.0.1:58090
+  # Airflow 한 컨테이너(standalone: 스케줄러, 화면, DAG 처리기). 화면은 http://127.0.0.1:58090
   airflow:
     build: docker/airflow
     image: mdp-airflow:3.1.7
@@ -116,11 +116,11 @@ services:
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
       # 이 PC(127.0.0.1)에서만 여는 개발용 — 로그인 없이 모두 관리자. 공개 서버에서 쓰지 않는다.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
-      # 가벼운 단계(받기 · 검산 · 복사)가 쓰는 경로와 DB
+      # 가벼운 단계(받기, 검산, 복사)가 쓰는 경로와 DB
       MDP_BRONZE_ROOT: /opt/mdp/bronze
       MDP_LAKE_ROOT: /opt/mdp/lake
       MDP_PG_DSN: postgresql://mdp:${MDP_PG_PASSWORD:-mdp_local_only}@postgres:5432/mdp
-      # Spark 컨테이너가 쓰는 실행 기록 주소(호스트 쪽 포트) · 자원
+      # Spark 컨테이너가 쓰는 실행 기록 주소(호스트 쪽 포트), 자원
       MDP_SPARK_PG_DSN: ${MDP_PG_DSN_CONTAINER:-postgresql://mdp:mdp_local_only@host.docker.internal:56432/mdp}
       MDP_SPARK_MEMORY: ${MDP_SPARK_MEMORY:-6g}
       MDP_SPARK_CORES: ${MDP_SPARK_CORES:-8}
@@ -152,7 +152,7 @@ services:
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      # 안(컨테이너끼리 kafka:9092) · 밖(이 PC 의 도구 127.0.0.1:57092) 두 입구
+      # 안(컨테이너끼리 kafka:9092), 밖(이 PC 의 도구 127.0.0.1:57092) 두 입구
       KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:57092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT

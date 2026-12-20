@@ -1,13 +1,13 @@
 """한국투자증권 접속 창구 — 허용한 시세 조회만 보내고, 응답 본문을 받은 그대로 돌려준다(K-1).
 
-언제 쓰나: 국내 주식 Bronze 받기(K-2) · 실시간 체결 받기(K-4)가 원천에 물을 때.
+언제 쓰나: 국내 주식 Bronze 받기(K-2), 실시간 체결 받기(K-4)가 원천에 물을 때.
 읽고 쓰는 것:
 - 읽기: 환경 변수(아래 표, 없으면 저장소 ``.env`` 에서 그 이름 줄만), 원천 HTTP 응답
 - 쓰기: 접근 토큰 캐시 ``data/kis/token-<환경>.json`` (Git 밖, 앱 키 지문으로 다른 키의 토큰을 버림)
 
 - 모의투자 ``demo`` (기본): ``openapivts.koreainvestment.com:29443``,
-  키 ``KIS_PAPER_APP_KEY`` · ``KIS_PAPER_APP_SECRET``
-- 실전 ``real``: ``openapi.koreainvestment.com:9443``, 키 ``KIS_APP_KEY`` · ``KIS_APP_SECRET``
+  키 ``KIS_PAPER_APP_KEY``, ``KIS_PAPER_APP_SECRET``
+- 실전 ``real``: ``openapi.koreainvestment.com:9443``, 키 ``KIS_APP_KEY``, ``KIS_APP_SECRET``
 
 환경은 ``MDP_KIS_ENV`` 로 고른다.
 
@@ -15,18 +15,18 @@
 
 허용 목록 (이 밖의 요청은 보내기 전에 :class:`~mdp.errors.ForbiddenRequestError`):
 
-| 무엇 | 방법 · 경로 | TR |
+| 무엇 | 방법, 경로 | TR |
 |---|---|---|
-| 접근 토큰 · 웹소켓 접속키 | ``POST /oauth2/tokenP`` · ``POST /oauth2/Approval`` | — |
+| 접근 토큰, 웹소켓 접속키 | ``POST /oauth2/tokenP``, ``POST /oauth2/Approval`` | — |
 | 일봉 (수정주가 고르기) | ``GET …/quotations/inquire-daily-itemchartprice`` | ``FHKST03010100`` |
 | 당일 분봉 | ``GET …/quotations/inquire-time-itemchartprice`` | ``FHKST03010200`` |
 | 지난 날 분봉 (1 년 보관) | ``GET …/quotations/inquire-time-dailychartprice`` | ``FHKST03010230`` |
 | 휴장일 | ``GET …/quotations/chk-holiday`` | ``CTCA0903R`` |
 
-(``…`` = ``/uapi/domestic-stock/v1``. 경로 · TR 은 공식 예제 저장소
+(``…`` = ``/uapi/domestic-stock/v1``. 경로, TR 은 공식 예제 저장소
 ``koreainvestment/open-trading-api`` 에서 2026-10-26 확인.)
 
-[이유] 같은 키로 주문 · 잔고 · 계좌 경로도 부를 수 있다. 키는 시세 조회에만 쓰므로(절대 규칙 1),
+[이유] 같은 키로 주문, 잔고, 계좌 경로도 부를 수 있다. 키는 시세 조회에만 쓰므로(절대 규칙 1),
        코드 실수로도 닿지 않게 '보낼 수 있는 것' 을 (방법, 경로, TR) 목록으로 못 박는다. 기본 환경을
        모의투자로 두어 실전 키가 없어도 돈 있는 계좌와 떨어져 있게 한다.
 """
@@ -68,7 +68,7 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 ENV_VAR: Final = "MDP_KIS_ENV"
 
 TOKEN_ERRORS: Final = frozenset({"EGW00121", "EGW00123"})
-"""토큰 무효 · 만료 — 한 번 다시 발급받는다 (이전 실측 코드)."""
+"""토큰 무효, 만료 — 한 번 다시 발급받는다 (이전 실측 코드)."""
 RATE_ERRORS: Final = frozenset({"EGW00201"})
 """초당 거래건수 초과."""
 GATEWAY_ERRORS: Final = frozenset({"EGW00300"})
@@ -80,7 +80,7 @@ TOKEN_MARGIN_S: Final = 600.0
 
 
 class KisEnv(StrEnum):
-    """[쓰임] 접속 환경 — 모의투자(기본) 또는 실전. 주소 · 키 이름 · 요청 간격이 다르다."""
+    """[쓰임] 접속 환경 — 모의투자(기본) 또는 실전. 주소, 키 이름, 요청 간격이 다르다."""
 
     DEMO = "demo"
     REAL = "real"
@@ -105,13 +105,13 @@ class KisEnv(StrEnum):
 
     @property
     def min_interval_s(self) -> float:
-        """[쓰임] 요청 사이 최소 간격. 공식 예제의 간격(실전 0.05 초 · 모의 0.5 초)보다 조금 길게.
+        """[쓰임] 요청 사이 최소 간격. 공식 예제의 간격(실전 0.05 초, 모의 0.5 초)보다 조금 길게.
         [이유] 공식 문서에 '모의투자는 호출 제한이 낮다' 고만 있고 정확한 숫자는 확인 필요."""
         return 0.55 if self is KisEnv.DEMO else 0.06
 
     @property
     def key_vars(self) -> tuple[str, str]:
-        """[쓰임] 앱 키 · 앱 시크릿 환경 변수 이름."""
+        """[쓰임] 앱 키, 앱 시크릿 환경 변수 이름."""
         if self is KisEnv.DEMO:
             return ("KIS_PAPER_APP_KEY", "KIS_PAPER_APP_SECRET")
         return ("KIS_APP_KEY", "KIS_APP_SECRET")
@@ -151,7 +151,7 @@ class MissingCredentialsError(Exception):
 
 @dataclass(frozen=True, slots=True)
 class Credentials:
-    """[쓰임] 앱 키 한 쌍과 환경. ``repr`` 에 값을 보이지 않는다(로그 · 오류로 새지 않게)."""
+    """[쓰임] 앱 키 한 쌍과 환경. ``repr`` 에 값을 보이지 않는다(로그, 오류로 새지 않게)."""
 
     env: KisEnv
     app_key: str = field(repr=False)
@@ -183,7 +183,7 @@ class Credentials:
         app_key, app_secret = source.get(key_var, ""), source.get(secret_var, "")
         if not app_key or not app_secret:
             raise MissingCredentialsError(
-                f"한국투자증권 {env.value} 키가 없다 — {key_var} · {secret_var} 를 .env 에 넣어라"
+                f"한국투자증권 {env.value} 키가 없다 — {key_var}, {secret_var} 를 .env 에 넣어라"
             )
         return cls(env, app_key, app_secret)
 
@@ -197,7 +197,7 @@ class TokenCache:
     path: Path
 
     def load(self, credentials: Credentials, now: float) -> str | None:
-        """[쓰임] 쓸 수 있는 토큰. 없거나 다른 키 · 만료 임박이면 None."""
+        """[쓰임] 쓸 수 있는 토큰. 없거나 다른 키, 만료 임박이면 None."""
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -231,17 +231,17 @@ class KisResponse:
 
     @property
     def has_next(self) -> bool:
-        """[쓰임] 다음 페이지가 있나 (``F`` · ``M`` — 공식 예제)."""
+        """[쓰임] 다음 페이지가 있나 (``F``, ``M`` — 공식 예제)."""
         return self.tr_cont in ("F", "M")
 
 
 class _RetryableError(Exception):
-    """[쓰임] 다시 시도하면 풀릴 수 있는 오류(초당 한도 · 게이트웨이 · 5xx · 네트워크)."""
+    """[쓰임] 다시 시도하면 풀릴 수 있는 오류(초당 한도, 게이트웨이, 5xx, 네트워크)."""
 
 
 class KisClient:
-    """[쓰임] 허용 목록 검사 · 토큰 · 요청 간격 · 다시 시도 · 이어 받기를 맡는 창구.
-    [이유] ``httpx.Client`` · ``sleep`` · 시계를 밖에서 넣을 수 있어, 시험은 가짜 네트워크와
+    """[쓰임] 허용 목록 검사, 토큰, 요청 간격, 다시 시도, 이어 받기를 맡는 창구.
+    [이유] ``httpx.Client``, ``sleep``, 시계를 밖에서 넣을 수 있어, 시험은 가짜 네트워크와
            기다리지 않는 sleep 으로 모든 경로를 돈다."""
 
     def __init__(
@@ -286,7 +286,7 @@ class KisClient:
 
     def check_allowed(self, method: str, url: str, tr_id: str | None) -> None:
         """[쓰임] 보내기 전에 (방법, 호스트, 경로, TR)이 허용 목록에 있는지 본다. 없으면 멈춘다.
-        [이유] 주문(``…/trading/order-cash``) · 잔고 · 계좌 경로는 목록에 없다."""
+        [이유] 주문(``…/trading/order-cash``), 잔고, 계좌 경로는 목록에 없다."""
         parsed = httpx.URL(url)
         same_host = (parsed.scheme, parsed.host, parsed.port) == (
             "https",
@@ -315,7 +315,7 @@ class KisClient:
         self._last_sent = now
 
     def _post_auth(self, path: str, body: Mapping[str, str]) -> dict[str, Any]:
-        """[쓰임] 토큰 · 접속키 발급.
+        """[쓰임] 토큰, 접속키 발급.
         1 분 안에 다시 받으려 하면(EGW00133) 61 초 기다렸다가 한 번 더."""
         url = self.env.url(path)
         self.check_allowed("POST", url, None)
@@ -445,7 +445,7 @@ class KisClient:
     def pages(self, quotation: Quotation, params: Mapping[str, str]) -> Iterator[bytes]:
         """[쓰임] ``tr_cont`` 가 '다음 있음' 인 동안 이어 받으며 페이지 본문을 하나씩 내준다.
         [이유] 공식 예제의 방식 — 다음 요청은 ``tr_cont=N`` 과
-               응답의 ``ctx_area_fk`` · ``ctx_area_nk`` 를 넣는다.
+               응답의 ``ctx_area_fk``, ``ctx_area_nk`` 를 넣는다.
                같은 위치가 다시 오면 끝없이 돌 수 있어 멈춘다. 봉 조회처럼 시각으로 이어 받는
                것은 받기 쪽(K-2)이 인자를 바꿔 :meth:`get` 을 부른다."""
         query = dict(params)
@@ -465,7 +465,7 @@ class KisClient:
 
 
 class _TokenRejectedError(Exception):
-    """[쓰임] 토큰 무효 · 만료 응답 — 한 번 새로 발급받는다."""
+    """[쓰임] 토큰 무효, 만료 응답 — 한 번 새로 발급받는다."""
 
 
 def _json_or_empty(response: httpx.Response) -> dict[str, Any]:
