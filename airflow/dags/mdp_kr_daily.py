@@ -1,4 +1,4 @@
-"""MDP 국내 주식 매일 — 그날 받기 → Silver → DuckDB 검산 → Gold → 스트림 봉 · 대사 · 복사 →
+"""MDP 국내 주식 매일 — 그날 받기 → Silver → DuckDB 검산 → Gold → 스트림 봉, 대사, 복사 →
 상태 화면 (K-6).
 
 언제 도나:
@@ -13,18 +13,18 @@
 
 | 작업 | 어디서 | 명령 |
 |---|---|---|
-| ``bronze_holiday`` · ``_daily`` · ``_minute`` | Airflow 안 | ``bronze.kis --start D --end D`` |
-| ``silver`` · ``gold`` | Spark 컨테이너 | Bronze 전체로 표를 다시 만든다 |
+| ``bronze_holiday``, ``_daily``, ``_minute`` | Airflow 안 | ``bronze.kis --start D --end D`` |
+| ``silver``, ``gold`` | Spark 컨테이너 | Bronze 전체로 표를 다시 만든다 |
 | ``check`` | Airflow 안 | DuckDB 검산 (실패하면 멈춤) |
-| ``stream`` | Spark · compose 네트워크 | ``stream.kis_bars --finalize-date D`` (available-now) |
+| ``stream`` | Spark, compose 네트워크 | ``stream.kis_bars --finalize-date D`` (available-now) |
 | ``reconcile`` | Spark 컨테이너 | ``reconcile.kis_daily --date D`` (스트림 봉 ↔ 배치 분봉) |
-| ``serve`` | Airflow 안 | Gold → PostgreSQL 복사 · 체크섬 |
+| ``serve`` | Airflow 안 | Gold → PostgreSQL 복사, 체크섬 |
 | ``report`` | Airflow 안 | ``ui.report`` (상태 화면) |
 
 [이유] 받기는 아직 받을 수 없는 단위가 있으면 종료 코드 2 로 실패해 30 분마다 다시 시도한다.
        ``fetch`` 가 꺼지면 종료 코드 99 로 '건너뜀' 이 되고, Silver 는 앞 작업이 실패만 아니면 돈다.
-       스트림 봉 · 대사는 그날 실시간 받기(``kis-capture``)가 돌았을 때만 뜻이 있어 따로 끌 수
-       있게 했다 — 꺼도 복사 · 상태 화면은 돈다. 스트림 봉은 원문 토픽에서 '그때까지 받은 것' 을
+       스트림 봉, 대사는 그날 실시간 받기(``kis-capture``)가 돌았을 때만 뜻이 있어 따로 끌 수
+       있게 했다 — 꺼도 복사, 상태 화면은 돈다. 스트림 봉은 원문 토픽에서 '그때까지 받은 것' 을
        한 번에 처리하고(``available-now``), 마감 봉처럼 워터마크가 닫지 못한 마지막 창은
        ``--finalize-date`` 가 확정한다(docs/SAMPLE.md).
 """
@@ -62,13 +62,13 @@ def _bronze(kind: str, *, symbols: bool = True) -> BashOperator:
 
 
 def _reconcile_wanted(**context: Any) -> bool:
-    """[쓰임] 매개변수 ``reconcile`` 이 켜졌을 때만 스트림 봉 · 대사로 간다."""
+    """[쓰임] 매개변수 ``reconcile`` 이 켜졌을 때만 스트림 봉, 대사로 간다."""
     return bool(context["params"]["reconcile"])
 
 
 with DAG(
     dag_id="mdp_kr_daily",
-    description="국내 주식 그날 받기 → Silver → 검산 → Gold → 대사 · 복사 → 상태 화면",
+    description="국내 주식 그날 받기 → Silver → 검산 → Gold → 대사, 복사 → 상태 화면",
     schedule="30 20 * * 1-5",
     start_date=datetime(2026, 12, 21, tzinfo=pendulum.timezone("Asia/Seoul")),
     catchup=False,

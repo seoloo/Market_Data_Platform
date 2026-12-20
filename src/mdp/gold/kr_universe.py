@@ -5,12 +5,12 @@
     docker compose --profile spark run --rm spark python -m mdp.gold.kr_universe
 
 읽고 쓰는 것:
-- 읽기: ``<lake>/silver/kr_universe_prices`` · ``kr_listings`` ·
+- 읽기: ``<lake>/silver/kr_universe_prices``, ``kr_listings``,
   ``kr_daily_bars`` (새로 받은 한국투자증권 일봉)
 - 쓰기 (``<lake>/gold/``, Delta, 표 전체를 다시 씀):
-  ``kr_survivorship_yearly`` (해마다 연초 종목 수 · 그 해 폐지 수 · 전체 평균 수익률과
-  생존 종목만의 평균), ``kr_price_source_check`` (받아 둔 가격 vs 새로 받은 일봉 — 같은 종목 ·
-  날의 종가 · 거래량 대조), 실행 기록(작업 ``gold.kr_universe``)
+  ``kr_survivorship_yearly`` (해마다 연초 종목 수, 그 해 폐지 수, 전체 평균 수익률과
+  생존 종목만의 평균), ``kr_price_source_check`` (받아 둔 가격 vs 새로 받은 일봉 — 같은 종목,
+  날의 종가, 거래량 대조), 실행 기록(작업 ``gold.kr_universe``)
 
 생존 편향 셈 (``kr_survivorship_yearly``):
 
@@ -20,12 +20,12 @@
 - ``mean_return_all`` = 그 해 종목 전체의 단순 평균,
   ``mean_return_survivors`` = 그 중 **자료 끝(마지막 거래일)에도 상장돼 있는 종목만**의 평균.
   둘의 차이 = 생존 편향. 중앙값(``median_*``)도 함께 둔다.
-- 시작 · 끝 종가가 5 원 미만(정밀도 잃음)인 종목 · 해는 빼고 ``excluded_tiny_price`` 로 센다
+- 시작, 끝 종가가 5 원 미만(정밀도 잃음)인 종목, 해는 빼고 ``excluded_tiny_price`` 로 센다
   — 한 종목의 뭉개진 수정주가가 평균을 +600 %p 흔들었다(2013 년).
 
 [이유] 생존 편향은 '지금 살아 있는 종목만 모으면 과거가 좋아 보인다' 는 말로는 와닿지 않는다.
        같은 자료로 두 평균을 해마다 나란히 놓으면 크기가 보인다. 폐지 종목의 마지막 값은 폐지 전
-       마지막 종가라 실제 손실(정리매매 · 0 원)보다 덜 나쁘게 잡힌다 — 그래서 이 숫자는 편향의
+       마지막 종가라 실제 손실(정리매매, 0 원)보다 덜 나쁘게 잡힌다 — 그래서 이 숫자는 편향의
        **아래쪽 어림**이다. 수익률은 수정주가 종가로만 셈한다(배당은 넣지 않음).
 """
 
@@ -45,7 +45,7 @@ __all__ = ["main", "price_source_check", "run_gold", "survivorship_yearly"]
 
 
 def survivorship_yearly(prices: Any, listings: Any, run_id: str) -> Any:
-    """[쓰임] 해마다 한 줄 — 연초 종목 수 · 그 해 폐지 · 전체 평균 수익률 · 생존 종목만 평균 · 차이.
+    """[쓰임] 해마다 한 줄 — 연초 종목 수, 그 해 폐지, 전체 평균 수익률, 생존 종목만 평균, 차이.
     [이유] '연초 종목' 을 앞 해 마지막 거래일(모든 종목 중 가장 늦은 날)의 종가로 정한다 — 그 날
            상장돼 있던 종목만 고르는 것이 '그 때 알 수 있었던 유니버스' 다. 자료가 끝난 해(마지막
            거래일이 12 월이 아닌 해)는 셈하지 않는다."""
@@ -125,9 +125,9 @@ def survivorship_yearly(prices: Any, listings: Any, run_id: str) -> Any:
 
 def price_source_check(prices: Any, daily: Any, run_id: str) -> Any:
     """[쓰임] 받아 둔 수정주가 종가 vs 새로 받은 한국투자증권 일봉(수정주가)
-    — 겹치는 종목 · 날마다 한 줄.
+    — 겹치는 종목, 날마다 한 줄.
     [이유] 같은 원천에서 두 번(2026-08 에 따로, 이 저장소가 2026-10 에) 받은 값이 같은지
-           본다. 종가가 다르면 그 사이 분할 · 분배로 수정 기준이 바뀐 것이다(ETF 는 그럴 수 있다).
+           본다. 종가가 다르면 그 사이 분할, 분배로 수정 기준이 바뀐 것이다(ETF 는 그럴 수 있다).
            거래량은 받아 둔 쪽이 6 자리로 반올림됐는지(``volume_rounded``)와 함께 상대 차이를
            남겨, 반올림이 얼마나 틀렸는지 잰다."""
     from pyspark.sql import functions as F

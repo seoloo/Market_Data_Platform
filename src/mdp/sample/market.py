@@ -1,17 +1,17 @@
-"""합성 국내 주식 시장 — 3 종목 · 2026-01 첫 주, 진짜 시세가 아니라 늘 같은 씨앗으로 만든 값.
+"""합성 국내 주식 시장 — 3 종목, 2026-01 첫 주, 진짜 시세가 아니라 늘 같은 씨앗으로 만든 값.
 
-언제 쓰나: 샘플 만들기(:mod:`mdp.sample.generate`)와 가짜 원천(:mod:`mdp.sample.source`) ·
+언제 쓰나: 샘플 만들기(:mod:`mdp.sample.generate`)와 가짜 원천(:mod:`mdp.sample.source`),
            체결 재생(:mod:`mdp.stream.kis_replay`)이 부른다.
 읽고 쓰는 것: 없음 (순수 계산).
 
 시장:
-- 종목 ``DEMO01`` (5 만 원대, 호가 100) · ``DEMO02`` (1 만 원대, 호가 10) · ``DEMO03`` (2 만 원대 →
+- 종목 ``DEMO01`` (5 만 원대, 호가 100), ``DEMO02`` (1 만 원대, 호가 10), ``DEMO03`` (2 만 원대 →
   2026-01-08 에 2:1 분할, 호가 10).
 - 2026-01-05 (월) ~ 09 (금). 7 일(수)은 **휴장**(합성 시장의 임시 휴일) — 분봉 조회는 그 전 거래일을
   돌려준다(진짜 원천에서 본 동작).
-- 보통 날: 정규장 09:00 ~ 15:19 매분 · 마감 동시호가 10 분(봉 없음) · 15:30 마감 봉 · 16:01 ~ 16:10
+- 보통 날: 정규장 09:00 ~ 15:19 매분, 마감 동시호가 10 분(봉 없음), 15:30 마감 봉, 16:01 ~ 16:10
   장 후 봉.
-- 8 일(목)은 **늦게 연 날** — 한 시간씩 밀려 10:00 ~ 16:19 · 16:30 마감 봉 · 17:01 ~ 17:10.
+- 8 일(목)은 **늦게 연 날** — 한 시간씩 밀려 10:00 ~ 16:19, 16:30 마감 봉, 17:01 ~ 17:10.
 - 9 일(금) 10:30 ~ 10:59 **시장 전체 정지** — 모든 종목에 봉이 없다.
 - ``DEMO02`` 5 일 13:10 ~ 13:14 체결 없음(한 종목만).
 
@@ -52,10 +52,10 @@ START_PRICE: Final = {"DEMO01": 50_000, "DEMO02": 12_000, "DEMO03": 10_000}
 SPLIT_DAY: Final = date(2026, 1, 8)
 SPLIT_RATIO: Final = 2
 CLOSED_DAYS: Final = frozenset({date(2026, 1, 1), date(2026, 1, 7)})
-"""그 달 평일 중 쉬는 날 — 1 일(신정) · 7 일(합성 시장의 임시 휴일)."""
+"""그 달 평일 중 쉬는 날 — 1 일(신정), 7 일(합성 시장의 임시 휴일)."""
 MINUTE_DAYS: Final = (date(2026, 1, 5), date(2026, 1, 6), date(2026, 1, 8), date(2026, 1, 9))
 TRADING_DAYS: Final = MINUTE_DAYS
-"""분봉 · 일봉을 만드는 거래일 (7 일은 휴장)."""
+"""분봉, 일봉을 만드는 거래일 (7 일은 휴장)."""
 LATE_OPEN_DAY: Final = date(2026, 1, 8)
 HALT: Final = (date(2026, 1, 9), 10 * 60 + 30, 10 * 60 + 59)
 NO_TRADES: Final = ("DEMO02", date(2026, 1, 5), 13 * 60 + 10, 13 * 60 + 14)
@@ -83,7 +83,7 @@ class Bar:
 
 @dataclass(frozen=True, slots=True)
 class Defect:
-    """[쓰임] 원천 분봉에 넣는 결함 하나 — 어디에 · 무엇을 · Silver 가 어떻게 해야 하나."""
+    """[쓰임] 원천 분봉에 넣는 결함 하나 — 어디에, 무엇을, Silver 가 어떻게 해야 하나."""
 
     kind: str
     symbol: str
@@ -99,7 +99,7 @@ DEFECTS: Final = (
         "DEMO02",
         date(2026, 1, 6),
         11 * 60,
-        "두 줄 다 격리 duplicate_with_different_values · 그 분은 빈 구간",
+        "두 줄 다 격리 duplicate_with_different_values, 그 분은 빈 구간",
     ),
     Defect("zero_price", "DEMO03", date(2026, 1, 8), 13 * 60, "격리 non_positive_price"),
     Defect("ohlc_broken", "DEMO01", date(2026, 1, 8), 14 * 60, "격리 ohlc_inconsistent"),
@@ -108,7 +108,7 @@ DEFECTS: Final = (
         "DEMO03",
         date(2026, 1, 6),
         15 * 60 + 30,
-        "마감 봉 없음 → 감사 no_closing_bar · Gold no_closing_bar",
+        "마감 봉 없음 → 감사 no_closing_bar, Gold no_closing_bar",
     ),
 )
 
@@ -119,7 +119,7 @@ def _shift(day: date) -> int:
 
 
 def regular_minutes(day: date) -> list[int]:
-    """[쓰임] 그 날 정규장 봉이 있을 수 있는 분 (정지 · 체결 없음은 빼기 전)."""
+    """[쓰임] 그 날 정규장 봉이 있을 수 있는 분 (정지, 체결 없음은 빼기 전)."""
     shift = _shift(day)
     return list(range(9 * 60 + shift, 15 * 60 + 20 + shift))
 
@@ -130,7 +130,7 @@ def closing_minute(day: date) -> int:
 
 
 def _absent(symbol: str, day: date, minute: int) -> bool:
-    """[쓰임] 진짜로 체결이 없던 분 — 시장 전체 정지 · 한 종목 체결 없음."""
+    """[쓰임] 진짜로 체결이 없던 분 — 시장 전체 정지, 한 종목 체결 없음."""
     halt_day, halt_from, halt_to = HALT
     if day == halt_day and halt_from <= minute <= halt_to:
         return True
@@ -145,14 +145,14 @@ def _flat_minutes() -> set[tuple[str, date, int]]:
 
 @dataclass(frozen=True, slots=True)
 class Market:
-    """[쓰임] 만든 시장 — 진짜 분봉 · 원천이 보낸 분봉 · 일봉 · 달력."""
+    """[쓰임] 만든 시장 — 진짜 분봉, 원천이 보낸 분봉, 일봉, 달력."""
 
     true_bars: dict[tuple[str, date], list[Bar]]
     """(종목, 날) → 결함 넣기 전 분봉 (시각 순)."""
     sent_bars: dict[tuple[str, date], list[Bar]]
     """(종목, 날) → 원천이 보내는 분봉 (결함 넣음, 시각 순)."""
     daily: dict[tuple[str, date, str], tuple[Decimal, Decimal, Decimal, Decimal, int]]
-    """(종목, 날, raw · adjusted) → (시가, 고가, 저가, 종가, 거래량)."""
+    """(종목, 날, raw, adjusted) → (시가, 고가, 저가, 종가, 거래량)."""
 
     def is_open(self, day: date) -> bool:
         """[쓰임] 그 날 장이 열렸나 (합성 달력)."""
@@ -169,7 +169,7 @@ class Market:
 def _day_bars(
     rng: random.Random, symbol: str, day: date, price: int, scale: int
 ) -> tuple[list[Bar], int]:
-    """[쓰임] 한 종목 · 하루 진짜 분봉과 다음 날 시작 가격. ``scale`` 은 원주가 배수(분할 전 2)."""
+    """[쓰임] 한 종목, 하루 진짜 분봉과 다음 날 시작 가격. ``scale`` 은 원주가 배수(분할 전 2)."""
     tick = TICK[symbol]
     flat = _flat_minutes()
     bars: list[Bar] = []
@@ -203,7 +203,7 @@ def _day_bars(
 
 
 def _sent(bars: list[Bar], symbol: str, day: date) -> list[Bar]:
-    """[쓰임] 원천이 보내는 분봉 — 그 종목 · 날의 결함을 넣는다."""
+    """[쓰임] 원천이 보내는 분봉 — 그 종목, 날의 결함을 넣는다."""
     out: list[Bar] = []
     defects = {(d.minute, d.kind) for d in DEFECTS if d.symbol == symbol and d.day == day}
     kinds = dict(defects)
@@ -226,7 +226,7 @@ def _sent(bars: list[Bar], symbol: str, day: date) -> list[Bar]:
 
 def _daily(bars: list[Bar]) -> tuple[Decimal, Decimal, Decimal, Decimal, int]:
     """[쓰임] 진짜 분봉 → 일봉.
-    시가 = 첫 봉, 종가 = 마감 봉, 고저는 정규 · 마감 봉, 거래량은 전부."""
+    시가 = 첫 봉, 종가 = 마감 봉, 고저는 정규, 마감 봉, 거래량은 전부."""
     closing = closing_minute(bars[0].day)
     priced = [b for b in bars if b.minute <= closing]
     close = next(b.close for b in bars if b.minute == closing)

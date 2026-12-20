@@ -1,14 +1,14 @@
 """Delta 표 두 버전 비교 — DuckDB 시간여행으로 행 단위 차이를 센다.
 
-언제 쓰나: 재처리 뒤(:mod:`mdp.reprocess.main`) · 되돌린 뒤 확인할 때. 호스트에서::
+언제 쓰나: 재처리 뒤(:mod:`mdp.reprocess.main`), 되돌린 뒤 확인할 때. 호스트에서::
 
     python -m mdp.reprocess.diff --report <재처리 보고 JSON> --against-latest
 
-읽고 쓰는 것: 국내 주식 Silver · Gold Delta 표의 두 버전(읽기만) → 화면 · 반환값.
+읽고 쓰는 것: 국내 주식 Silver, Gold Delta 표의 두 버전(읽기만) → 화면, 반환값.
 
 비교 방법 (표마다, 표 전체):
-- 표마다 정한 **키**(예: 종목 · 날 · 분)로 두 버전을 맞대어
-  ``추가``(새 버전에만) · ``삭제``(이전에만) · ``변경``(둘 다 있는데 값이 다름)을 센다.
+- 표마다 정한 **키**(예: 종목, 날, 분)로 두 버전을 맞대어
+  ``추가``(새 버전에만), ``삭제``(이전에만), ``변경``(둘 다 있는데 값이 다름)을 센다.
 - 변경은 **칸마다** 몇 행이 바뀌었는지 센다 — '시장 전체 표시만 바뀌었고 가격은 그대로' 같은
   영향 범위가 보인다.
 - 실행 번호(``run_id``) 같은 계보 칸은 다시 만들면 늘 바뀌므로 뺀다.
@@ -49,7 +49,7 @@ __all__ = [
 
 @dataclass(frozen=True, slots=True)
 class TableSpec:
-    """[쓰임] 비교할 표 하나 — 계층 · 이름 · 키 칸 · 뺄 계보 칸."""
+    """[쓰임] 비교할 표 하나 — 계층, 이름, 키 칸, 뺄 계보 칸."""
 
     layer: str
     name: str
@@ -113,7 +113,7 @@ def diff_relations(
     label: str = "",
     versions: tuple[int, int] = (0, 0),
 ) -> TableDiff:
-    """[쓰임] 두 SQL 결과(이전 · 새)를 키로 맞대어 추가 · 삭제 · 변경(칸마다)을 센다.
+    """[쓰임] 두 SQL 결과(이전, 새)를 키로 맞대어 추가, 삭제, 변경(칸마다)을 센다.
     [이유] Delta 와 상관없는 비교 핵심만 떼어 두면, 작은 표로 시험할 수 있다."""
     con.execute(f"CREATE OR REPLACE TEMP VIEW old_v AS {old_sql}")
     con.execute(f"CREATE OR REPLACE TEMP VIEW new_v AS {new_sql}")

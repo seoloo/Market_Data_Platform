@@ -3,8 +3,8 @@
 언제 쓰나: :mod:`mdp.api.app` 이 경로마다 읽는 쪽을 주입받을 때, 시험이 가짜를 끼울 때.
 읽고 쓰는 것: 없음.
 
-[이유] 경로 함수는 PostgreSQL · DuckDB 를 모른다 —
-       읽는 쪽 둘(:class:`DbReader` · :class:`LakeReader`)만 안다. 그래서 시험은 키 · DB 없이
+[이유] 경로 함수는 PostgreSQL, DuckDB 를 모른다 —
+       읽는 쪽 둘(:class:`DbReader`, :class:`LakeReader`)만 안다. 그래서 시험은 키, DB 없이
        가짜를 끼워 경로를 시험하고, E-2 에서 예측을 내줄 읽는 쪽이 늘어도 경로 모양이 흔들리지
        않는다. 일봉 DB 와 분봉 레이크를 **따로** 둔 것도 같은 이유다 —
        한쪽이 꺼져도 다른 쪽 경로는 산다(ADR 0013 규칙 6).
@@ -21,8 +21,8 @@ __all__ = ["Closable", "DbReader", "LakeReader", "StoreUnavailableError", "Unava
 
 
 class StoreUnavailableError(Exception):
-    """[쓰임] 읽는 곳(PostgreSQL · 레이크)이 꺼져 있거나 읽지 못했다 — API 는 503 으로 바꾼다.
-    [이유] 메시지는 응답에 그대로 나간다 — 주소 · 비밀번호 같은 것을 넣지 않는다(종류만)."""
+    """[쓰임] 읽는 곳(PostgreSQL, 레이크)이 꺼져 있거나 읽지 못했다 — API 는 503 으로 바꾼다.
+    [이유] 메시지는 응답에 그대로 나간다 — 주소, 비밀번호 같은 것을 넣지 않는다(종류만)."""
 
 
 @runtime_checkable
@@ -61,12 +61,12 @@ class LakeReader(Protocol):
     def ping(self) -> str: ...
 
     def minutes(self, symbol: str, day: date) -> MinutePage | None:
-        """[쓰임] 그 종목 · 그날 1분봉 전부. 그날 봉이 없으면 None."""
+        """[쓰임] 그 종목, 그날 1분봉 전부. 그날 봉이 없으면 None."""
         ...
 
 
 class UnavailableStore:
-    """[쓰임] 주소 · 경로를 받지 못했을 때 읽는 쪽 자리를 채운다 — 부르면 늘 이유와 함께 503.
+    """[쓰임] 주소, 경로를 받지 못했을 때 읽는 쪽 자리를 채운다 — 부르면 늘 이유와 함께 503.
     [이유] 환경 변수가 빠졌다고 앱이 못 켜지면, 켜진 쪽 경로까지 죽는다."""
 
     def __init__(self, reason: str) -> None:

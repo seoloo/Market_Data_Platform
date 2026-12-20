@@ -1,4 +1,4 @@
-"""조회 API 시험용 가짜 읽는 쪽 — 키 · DB · 레이크 없이 경로를 시험한다."""
+"""조회 API 시험용 가짜 읽는 쪽 — 키, DB, 레이크 없이 경로를 시험한다."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def make_run(job: str = "serve.kr_daily", status: str = "succeeded") -> RunItem:
 
 
 class FakeDb:
-    """[쓰임] 종목 ``005930`` 의 일봉 3 일(2026-10-23 · 26 · 27)과 실행 기록 둘을 가진 가짜 DB."""
+    """[쓰임] 종목 ``005930`` 의 일봉 3 일(2026-10-23, 26, 27)과 실행 기록 둘을 가진 가짜 DB."""
 
     def __init__(self) -> None:
         self.bars = [
@@ -124,7 +124,7 @@ class FakeLake:
 
 
 class DownStore:
-    """[쓰임] 꺼진 읽는 쪽 — 무엇을 불러도 StoreUnavailableError (DB · 레이크 둘 다에 쓴다)."""
+    """[쓰임] 꺼진 읽는 쪽 — 무엇을 불러도 StoreUnavailableError (DB, 레이크 둘 다에 쓴다)."""
 
     def __init__(self, reason: str = "꺼져 있다 (시험)") -> None:
         self.reason = reason

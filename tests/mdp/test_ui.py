@@ -1,4 +1,4 @@
-"""상태 화면 시험 — 그리기(순수) · Delta 로그 읽기 · 누적 막대 너비 (Spark 없이)."""
+"""상태 화면 시험 — 그리기(순수), Delta 로그 읽기, 누적 막대 너비 (Spark 없이)."""
 
 from __future__ import annotations
 
@@ -99,15 +99,15 @@ def test_domestic_sections_come_first_and_missing_tables_say_so() -> None:
     html = render(page)
     assert html.index("국내 주식 — 분봉으로 만든 하루 봉") < html.index("작업별 마지막 실행")
     assert "match_raw" in html and "233" in html and "6.29" in html
-    assert "005930 · 원주가와 같음 233일" in html  # 누적 막대 풍선 글은 날 단위
+    assert "005930, 원주가와 같음 233일" in html  # 누적 막대 풍선 글은 날 단위
     assert "바이낸스" not in html
-    assert html.count("표가 아직 없다") >= 4  # 감사 · 빈 구간 · 사건 · 실시간 대사는 없음
+    assert html.count("표가 아직 없다") >= 4  # 감사, 빈 구간, 사건, 실시간 대사는 없음
 
 
 def test_latest_reconcile_tile_shows_matched_share() -> None:
     page = _page(kr_reconcile=Section(rows=[_reconcile_row("005930", 371, 9)]))
     html = render(page)
-    assert "97.6%" in html and "005930 2026-10-27 · 같은 분" in html
+    assert "97.6%" in html and "005930 2026-10-27, 같은 분" in html
 
 
 def test_status_has_icon_and_word_not_color_only() -> None:

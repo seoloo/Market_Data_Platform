@@ -1,8 +1,8 @@
-"""샘플 확인 — Spark 가 만든 Silver · Gold(· 대사) 표를 DuckDB 로 직접 읽어 정답지와 맞춘다.
+"""샘플 확인 — Spark 가 만든 Silver, Gold, 대사 표를 DuckDB 로 직접 읽어 정답지와 맞춘다.
 
-언제 쓰나: 시연기(:mod:`mdp.sample.demo`)가 Silver · Gold 를 돌린 뒤. 레이크는 ``MDP_LAKE_ROOT``
+언제 쓰나: 시연기(:mod:`mdp.sample.demo`)가 Silver, Gold 를 돌린 뒤. 레이크는 ``MDP_LAKE_ROOT``
            (시연기가 ``data/sample/lake`` 로 둔다).
-읽고 쓰는 것: 샘플 레이크 Delta 표(읽기만) · ``data/sample/expected.json`` (읽기만).
+읽고 쓰는 것: 샘플 레이크 Delta 표(읽기만), ``data/sample/expected.json`` (읽기만).
 
 [이유] 만든 엔진(Spark)과 확인하는 엔진(DuckDB)을 다르게 둔다(ADR 0003). 확인 하나하나가 '정답 =
        실제' 를 보여 주고, 하나라도 다르면 시연은 실패로 끝난다.
@@ -23,7 +23,7 @@ __all__ = ["Check", "verify_batch", "verify_stream"]
 
 @dataclass(frozen=True, slots=True)
 class Check:
-    """[쓰임] 확인 하나 — 이름 · 정답 · 실제."""
+    """[쓰임] 확인 하나 — 이름, 정답, 실제."""
 
     name: str
     expected: Any
@@ -45,7 +45,7 @@ def _one(con: duckdb.DuckDBPyConnection, sql: str) -> Any:
 
 
 def verify_batch(expected: dict[str, Any]) -> list[Check]:
-    """[쓰임] Silver · Gold 확인 — 정답지 칸마다 하나."""
+    """[쓰임] Silver, Gold 확인 — 정답지 칸마다 하나."""
     con = connect()
     try:
 
@@ -93,7 +93,7 @@ def verify_batch(expected: dict[str, Any]) -> list[Check]:
         ]
         return [
             Check(
-                "달력 (날 · 연 날)",
+                "달력 (날, 연 날)",
                 expected["calendar"],
                 {
                     "days": int(_one(con, f"SELECT count(*) FROM {cal}")),
@@ -101,7 +101,7 @@ def verify_batch(expected: dict[str, Any]) -> list[Check]:
                 },
             ),
             Check(
-                "일봉 줄 (원주가 · 수정주가)",
+                "일봉 줄 (원주가, 수정주가)",
                 expected["daily_rows"],
                 int(_one(con, f"SELECT count(*) FROM {t('silver', 'kr_daily_bars')}")),
             ),
@@ -127,9 +127,9 @@ def verify_batch(expected: dict[str, Any]) -> list[Check]:
                 expected["after_hours_bars"],
                 int(_one(con, f"SELECT count(*) FROM {minutes} WHERE session = 'after_hours'")),
             ),
-            Check("빈 구간 (종류 · 시각 · 시장 전체)", expected["gaps"], gaps),
-            Check("날 감사 (판정 · 마감 봉 시각)", expected["audit"], audit),
-            Check("Gold 하루 봉 (대조 판정 · 거래량 차이)", expected["gold"], gold_rows),
+            Check("빈 구간 (종류, 시각, 시장 전체)", expected["gaps"], gaps),
+            Check("날 감사 (판정, 마감 봉 시각)", expected["audit"], audit),
+            Check("Gold 하루 봉 (대조 판정, 거래량 차이)", expected["gold"], gold_rows),
             Check("수정주가 사건 (분할)", expected["adjustment_events"], adjustment),
         ]
     finally:

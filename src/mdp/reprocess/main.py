@@ -4,13 +4,13 @@
 
     python -m mdp.reprocess.main --market-wide-min-minutes 30
 
-읽고 쓰는 것: 국내 주식 Silver · Gold Delta 표(다시 씀, 이전 버전은 이력에 남음) ·
-              보고 ``<lake>/_reports/reprocess/kr-<시각>.json`` · 실행 기록(작업 ``reprocess``,
+읽고 쓰는 것: 국내 주식 Silver, Gold Delta 표(다시 씀, 이전 버전은 이력에 남음),
+              보고 ``<lake>/_reports/reprocess/kr-<시각>.json``, 실행 기록(작업 ``reprocess``,
               ``MDP_PG_DSN`` 이 있을 때).
 
 바꿔 보는 규칙: **시장 전체 빈 구간 기준(분)** — 모든 종목이 함께 몇 분 넘게 비어야 '시장 전체' 로
 볼지(기본 10). 이 값은 빈 구간 표의 ``market_wide`` 와 날 감사의 ``market_wide_gap_minutes`` 만
-바꿔야 하고, 가격 · 거래량 · 장 구간 · Gold 표는 그대로여야 한다 — 보고가 그것을 숫자로 보인다.
+바꿔야 하고, 가격, 거래량, 장 구간, Gold 표는 그대로여야 한다 — 보고가 그것을 숫자로 보인다.
 
 흐름:
 1. 표마다 지금 버전을 적는다(``before``) — 되돌릴 곳.

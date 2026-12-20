@@ -2,19 +2,19 @@
 
 언제 쓰나: 국내 주식 파이프라인 맨 앞. 사람이 직접 또는 오케스트레이터가 부른다.
 읽고 쓰는 것:
-- 읽기: 한국투자증권 휴장일 · 일봉 · 지난 날 분봉 (:mod:`mdp.kis.client` 의 허용 목록 조회만)
+- 읽기: 한국투자증권 휴장일, 일봉, 지난 날 분봉 (:mod:`mdp.kis.client` 의 허용 목록 조회만)
 - 쓰기: Bronze ``<root>/kis/...`` 의 페이지 파일과 완료 표시 ``_SUCCESS.json``
   (한 번 쓴 폴더는 바꾸지 않는다), 체크섬 목록 ``manifests/bronze/kis.csv``,
-  실행 기록 PostgreSQL ``pipeline_runs`` · ``run_artifacts`` (``MDP_PG_DSN`` 이 있을 때만)
+  실행 기록 PostgreSQL ``pipeline_runs``, ``run_artifacts`` (``MDP_PG_DSN`` 이 있을 때만)
 
 받는 단위 (단위 하나 = 폴더 하나, ``kis/domestic/`` 아래):
 
 - 휴장일 — 달: ``holiday/month=2025-10/``
-- 일봉 — 수정 · 원주가 × 종목 × 달: ``daily-bars/price=adjusted/symbol=005930/month=2018-05/``
+- 일봉 — 수정, 원주가 × 종목 × 달: ``daily-bars/price=adjusted/symbol=005930/month=2018-05/``
 - 분봉 — 종목 × 날: ``minute-bars/market=J/symbol=005930/date=2026-10-23/``
 
 폴더 안: ``page-00000.json.gz`` … (응답 본문 한 번 = 파일 하나, gzip 으로 감싸기만 함)과
-``_SUCCESS.json`` (페이지마다 요청 인자 · 크기 · SHA-256 · 본문 SHA-256 · 건수, 받은 시각).
+``_SUCCESS.json`` (페이지마다 요청 인자, 크기, SHA-256, 본문 SHA-256, 건수, 받은 시각).
 
 사용 예::
 
@@ -94,7 +94,7 @@ DEFAULT_MANIFEST: Final = REPO_ROOT / "manifests" / "bronze" / "kis.csv"
 SEOUL: Final = ZoneInfo("Asia/Seoul")
 SUCCESS: Final = "_SUCCESS.json"
 MARKET: Final = "J"
-"""시장 구분 — ``J`` 는 KRX (넥스트레이드 ``NX`` · 통합 ``UN`` 은 아직 받지 않는다)."""
+"""시장 구분 — ``J`` 는 KRX (넥스트레이드 ``NX``, 통합 ``UN`` 은 아직 받지 않는다)."""
 READY_HOUR: Final = 20
 READY_MINUTE: Final = 30
 """그 날 20:30(서울) 뒤에 받는다 — 분봉은 18:00 시간외 봉까지 있고(2026-10-26 확인), 넉넉히."""
@@ -115,7 +115,7 @@ class Kind(StrEnum):
 
 
 class Price(StrEnum):
-    """[쓰임] 일봉 가격 — 수정주가(분할 · 병합을 거슬러 맞춤) 또는 원주가.
+    """[쓰임] 일봉 가격 — 수정주가(분할, 병합을 거슬러 맞춤) 또는 원주가.
     값은 원천 인자 ``FID_ORG_ADJ_PRC`` 로 간다."""
 
     ADJUSTED = "adjusted"
@@ -123,7 +123,7 @@ class Price(StrEnum):
 
     @property
     def code(self) -> str:
-        """[쓰임] 원천 인자 값 — 0 수정주가 · 1 원주가(공식 예제)."""
+        """[쓰임] 원천 인자 값 — 0 수정주가, 1 원주가(공식 예제)."""
         return "0" if self is Price.ADJUSTED else "1"
 
 
@@ -175,8 +175,8 @@ def _minus_one_minute(hhmmss: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class Unit:
-    """[쓰임] 받는 단위 하나 — 종류 · 기간(분봉은 그 날, 나머지는 달 1 일) · 종목 · 가격(일봉만).
-    [이유] 원천 요청 · Bronze 경로 · '언제부터 받을 수 있나' 를 한 곳에서 만든다."""
+    """[쓰임] 받는 단위 하나 — 종류, 기간(분봉은 그 날, 나머지는 달 1 일), 종목, 가격(일봉만).
+    [이유] 원천 요청, Bronze 경로, '언제부터 받을 수 있나' 를 한 곳에서 만든다."""
 
     kind: Kind
     period: date
@@ -188,13 +188,13 @@ class Unit:
         if (self.kind is Kind.HOLIDAY) != (self.symbol is None):
             raise ValueError(f"휴장일만 종목이 없다: {self.kind} {self.symbol}")
         if (self.kind is Kind.DAILY) != (self.price is not None):
-            raise ValueError(f"일봉만 가격(수정 · 원)이 있다: {self.kind} {self.price}")
+            raise ValueError(f"일봉만 가격(수정, 원)이 있다: {self.kind} {self.price}")
         if self.kind is not Kind.MINUTE and self.period.day != 1:
             raise ValueError(f"달 단위는 1 일로: {self.period}")
 
     @property
     def relative_dir(self) -> str:
-        """[쓰임] Bronze 안의 폴더 경로 (체크섬 목록 · 실행 기록에도 이 이름)."""
+        """[쓰임] Bronze 안의 폴더 경로 (체크섬 목록, 실행 기록에도 이 이름)."""
         month = f"month={self.period:%Y-%m}"
         if self.kind is Kind.HOLIDAY:
             return f"kis/domestic/holiday/{month}"
@@ -212,7 +212,7 @@ class Unit:
     def ready_at(self) -> datetime:
         """[쓰임] 이 시각(UTC)이 지나야 받는다
         — 분봉은 그 날, 나머지는 그 달 마지막 날의 20:30(서울).
-        [이유] 끝나지 않은 날 · 달을 받으면 Bronze 에 반쪽이 영원히 남는다(Bronze 는 다시
+        [이유] 끝나지 않은 날, 달을 받으면 Bronze 에 반쪽이 영원히 남는다(Bronze 는 다시
                쓰지 않는다). 휴장일도 달이 끝난 뒤에 받는다 — 임시공휴일처럼 늦게 바뀌는
                날이 있어서."""
         last = self.period if self.kind is Kind.MINUTE else _month_last_day(self.period)
@@ -300,7 +300,7 @@ class Unit:
 
 @dataclass(frozen=True, slots=True)
 class UnitResult:
-    """[쓰임] 단위 하나의 결과 — 체크섬 목록 줄 · 실행 기록 · 로그에 쓴다."""
+    """[쓰임] 단위 하나의 결과 — 체크섬 목록 줄, 실행 기록, 로그에 쓴다."""
 
     unit: Unit
     status: UnitStatus
@@ -483,7 +483,7 @@ def run_units(
 
 
 def plan_units(kind: Kind, symbols: Sequence[str], start: date, end: date) -> list[Unit]:
-    """[쓰임] 받을 단위 목록 — 휴장일 · 일봉은 달마다, 분봉은 평일마다(주말은 묻지 않는다).
+    """[쓰임] 받을 단위 목록 — 휴장일, 일봉은 달마다, 분봉은 평일마다(주말은 묻지 않는다).
     [이유] 분봉은 장이 안 열린 평일(공휴일)도 묻는다 — 원천이 그 전 거래일을 돌려주므로
            받기가 스스로 '장 안 열림' 을 가른다. 휴장일 달력과의 대조는 Silver 에서 한다."""
     months = months_between(date(start.year, start.month, 1), date(end.year, end.month, 1))

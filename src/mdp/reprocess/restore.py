@@ -1,4 +1,4 @@
-"""되돌리기 — 재처리 보고에 적힌 '이전 버전' 으로 Silver · Gold Delta 표를 RESTORE 한다.
+"""되돌리기 — 재처리 보고에 적힌 '이전 버전' 으로 Silver, Gold Delta 표를 RESTORE 한다.
 
 언제 쓰나: 재처리 결과가 마음에 들지 않을 때, Spark 이미지 안에서::
 

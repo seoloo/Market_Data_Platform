@@ -9,9 +9,9 @@
 
 1. ``/v1/daily/{종목}`` 전 기간 응답을 ``gold_kr_daily`` 와 같은 글자 모양으로 이어 붙인 SHA-256 을
    PostgreSQL 이 직접 계산한 값(``mdp.serve.kr_daily.row_text_sql``)과 맞댄다.
-2. ``/v1/minutes/{종목}/{날}`` 전 날의 봉 수 · 거래량 합 · 종가 합을 DuckDB 로 Delta 를
+2. ``/v1/minutes/{종목}/{날}`` 전 날의 봉 수, 거래량 합, 종가 합을 DuckDB 로 Delta 를
    직접 센 값과 맞댄다.
-3. 응답 시간 — 켠 뒤 첫 요청, 같은 요청 반복의 중앙값 · 최댓값, 전 날을 훑을 때의 분포.
+3. 응답 시간 — 켠 뒤 첫 요청, 같은 요청 반복의 중앙값, 최댓값, 전 날을 훑을 때의 분포.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ REPEATS = 30
 
 
 def _text(value: object) -> str:
-    """[쓰임] 한 칸 → 글자 (두 엔진이 바꾸는 모양과 같게: true · 2026-10-26 · 101.00 · ∅)."""
+    """[쓰임] 한 칸 → 글자 (두 엔진이 바꾸는 모양과 같게: true, 2026-10-26, 101.00, ∅)."""
     if value is None:
         return "∅"
     if isinstance(value, bool):
@@ -73,7 +73,7 @@ def main() -> int:
     out: dict[str, Any] = {}
     ok = True
     with httpx.Client(base_url=args.base_url, timeout=30) as client:
-        # --- 응답 시간: 켠 뒤 첫 요청 (분봉 · 일봉 각각, 다른 요청이 먼저 끼지 않게 맨 앞에)
+        # --- 응답 시간: 켠 뒤 첫 요청 (분봉, 일봉 각각, 다른 요청이 먼저 끼지 않게 맨 앞에)
         first_daily_ms, response = _timed(client, "/v1/daily/005930")
         assert response.status_code == 200, response.text
         first_minutes_ms, response = _timed(client, "/v1/minutes/005930/2026-10-26")

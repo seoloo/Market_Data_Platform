@@ -1,7 +1,7 @@
 """``python -m mdp.api`` — 조회 API 를 연다.
 
 언제 쓰나: 호스트에서 ``python -m mdp.api`` (기본 127.0.0.1:58000) 또는 Compose 프로필 ``api``.
-읽고 쓰는 것: 환경 변수 ``MDP_PG_DSN`` · ``MDP_LAKE_ROOT`` · ``MDP_API_HOST`` ·
+읽고 쓰는 것: 환경 변수 ``MDP_PG_DSN``, ``MDP_LAKE_ROOT``, ``MDP_API_HOST``,
               ``MDP_API_PORT``(읽기만).
 
 [이유] 주소는 늘 127.0.0.1 이 기본이다 — 인증이 없다(ADR 0013). 컨테이너 안에서만

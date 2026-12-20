@@ -1,4 +1,4 @@
-"""국내 주식 유니버스 — KIND 폐지 현황 읽기 · 폐지 사유 묶기 · 상장 이력 줄 만들기 (Spark 없이)."""
+"""국내 주식 유니버스 — KIND 폐지 현황 읽기, 폐지 사유 묶기, 상장 이력 줄 만들기 (Spark 없이)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""조회 API 의 진짜 읽는 쪽 시험 — 레이크(손으로 만든 작은 Delta 표) · 꺼진 PostgreSQL ·
+"""조회 API 의 진짜 읽는 쪽 시험 — 레이크(손으로 만든 작은 Delta 표), 꺼진 PostgreSQL,
 (있으면) 실제 DB.
 
 - 레이크: 작은 Delta 표를 임시 폴더에 만들어 읽는다(DuckDB delta 확장이 없으면 건너뜀).
@@ -48,7 +48,7 @@ SCHEMA_STRING = json.dumps(
 
 
 def _write_minute_table(root: Path) -> None:
-    """[쓰임] 종목 005930 의 2026-10-26 분봉 2 개 · 000660 의 1 개를 담은 Delta 표 (버전 0 하나)."""
+    """[쓰임] 종목 005930 의 2026-10-26 분봉 2 개, 000660 의 1 개를 담은 Delta 표 (버전 0 하나)."""
     duckdb = pytest.importorskip("duckdb")
     table = root / "silver" / "kr_minute_bars"
     (table / "_delta_log").mkdir(parents=True)
@@ -124,7 +124,7 @@ def test_lake_reader_503_when_table_missing(tmp_path: Path) -> None:
 
 
 def test_unreachable_postgres_is_503_not_500() -> None:
-    """닿지 않는 DB 주소 — 연결 풀이 시간 안에 못 얻으면 503 (비밀번호 · 주소는 싣지 않는다)."""
+    """닿지 않는 DB 주소 — 연결 풀이 시간 안에 못 얻으면 503 (비밀번호, 주소는 싣지 않는다)."""
     reader = PostgresReader("postgresql://nobody:secret-pw@127.0.0.1:1/none", pool_timeout_s=0.5)
     with TestClient(create_app(reader, FakeLakeForHealth())) as client:
         response = client.get("/v1/daily/005930")

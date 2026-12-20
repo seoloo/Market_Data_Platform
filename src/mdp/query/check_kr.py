@@ -1,25 +1,25 @@
-"""국내 주식 검산 — Spark 가 만든 Silver 감사 · Gold 표를 DuckDB SQL 로 처음부터 다시 계산해 맞댄다.
+"""국내 주식 검산 — Spark 가 만든 Silver 감사, Gold 표를 DuckDB SQL 로 처음부터 다시 계산해 맞댄다.
 
-언제 쓰나: Silver · Gold(:mod:`mdp.silver.kr_stocks` · :mod:`mdp.gold.kr_stocks`)를 만든 뒤,
+언제 쓰나: Silver, Gold(:mod:`mdp.silver.kr_stocks`, :mod:`mdp.gold.kr_stocks`)를 만든 뒤,
            호스트에서::
 
     python -m mdp.query.check_kr
 
-읽고 쓰는 것: ``silver/kr_minute_bars`` · ``silver/kr_minute_gaps`` ·
-              ``silver/kr_minute_audit_daily`` · ``silver/kr_trading_calendar`` ·
-              ``silver/kr_daily_bars`` · ``gold/kr_daily_from_minutes`` (Delta, 읽기만)
-              → 결과 JSON 한 줄씩 · 실행 기록(작업 ``query.check_kr``, ``MDP_PG_DSN`` 이 있을 때).
+읽고 쓰는 것: ``silver/kr_minute_bars``, ``silver/kr_minute_gaps``,
+              ``silver/kr_minute_audit_daily``, ``silver/kr_trading_calendar``,
+              ``silver/kr_daily_bars``, ``gold/kr_daily_from_minutes`` (Delta, 읽기만)
+              → 결과 JSON 한 줄씩, 실행 기록(작업 ``query.check_kr``, ``MDP_PG_DSN`` 이 있을 때).
 
 검사 네 묶음 (앞의 셋은 하나라도 어기면 실패):
-1. **불변 조건** — 깨끗한 분봉이 늘 지켜야 하는 것: (종목, 날, 분) 중복 없음 · 빈 가격 없음 ·
-   고가 ≥ 시가 · 종가 ≥ 저가 · 거래량 ≥ 0 · 장 구간 이름은 셋 중 하나 · 하루 안 분 = 봉 시각.
-2. **날 감사 재계산** — 종목 · 날마다 봉 수(구간별) · 첫 봉 · 마감 봉 · 빈 구간 수와 길이를 분봉
-   · 빈 구간 표에서 다시 세어 Spark 의 ``kr_minute_audit_daily`` 와 칸마다 같은지 본다.
-3. **Gold 재계산** — 분봉으로 만든 하루 시고저종 · 거래량 · 마감 봉 여부와 일봉 대조 판정
+1. **불변 조건** — 깨끗한 분봉이 늘 지켜야 하는 것: (종목, 날, 분) 중복 없음, 빈 가격 없음,
+   고가 ≥ 시가, 종가 ≥ 저가, 거래량 ≥ 0, 장 구간 이름은 셋 중 하나, 하루 안 분 = 봉 시각.
+2. **날 감사 재계산** — 종목, 날마다 봉 수(구간별), 첫 봉, 마감 봉, 빈 구간 수와 길이를 분봉과
+   빈 구간 표에서 다시 세어 Spark 의 ``kr_minute_audit_daily`` 와 칸마다 같은지 본다.
+3. **Gold 재계산** — 분봉으로 만든 하루 시고저종, 거래량, 마감 봉 여부와 일봉 대조 판정
    (``result``)을 SQL 로 다시 만들어 ``kr_daily_from_minutes`` 와 칸마다 같은지 본다.
-4. **달력 대조 (참고)** — 휴장일 달력이 '쉬는 날' 인데 분봉이 있는 종목 · 날 수.
+4. **달력 대조 (참고)** — 휴장일 달력이 '쉬는 날' 인데 분봉이 있는 종목, 날 수.
 
-[이유] 같은 계산을 **다른 엔진**(Spark ↔ DuckDB)으로 한 번 더 하면, 한쪽 엔진 · 한쪽 코드의 실수가
+[이유] 같은 계산을 **다른 엔진**(Spark ↔ DuckDB)으로 한 번 더 하면, 한쪽 엔진, 한쪽 코드의 실수가
        드러난다(ADR 0003). 가격은 decimal 이라 두 엔진의 값이 소수점까지 같아야 한다.
 """
 
@@ -115,7 +115,7 @@ AUDIT_COLUMNS: Final = (
 
 
 def _audit_recount(con: duckdb.DuckDBPyConnection) -> CheckResult:
-    """[쓰임] 2 묶음 — 날 감사를 분봉 · 빈 구간에서 다시 세어 칸마다 맞댄다."""
+    """[쓰임] 2 묶음 — 날 감사를 분봉, 빈 구간에서 다시 세어 칸마다 맞댄다."""
     differs = ", ".join(
         f"count(*) FILTER (WHERE r.{c} IS DISTINCT FROM a.{c}) AS {c}" for c in AUDIT_COLUMNS
     )
@@ -252,7 +252,7 @@ def _gold_recount(con: duckdb.DuckDBPyConnection) -> CheckResult:
 
 
 def _calendar(con: duckdb.DuckDBPyConnection) -> CheckResult:
-    """[쓰임] 4 묶음 (참고) — 달력이 쉬는 날이라는데 분봉이 있는 종목 · 날, 달력이 없는 날."""
+    """[쓰임] 4 묶음 (참고) — 달력이 쉬는 날이라는데 분봉이 있는 종목, 날, 달력이 없는 날."""
     row = con.execute(
         """
         SELECT count(*) FILTER (WHERE cal.is_open = FALSE),
@@ -276,7 +276,7 @@ def run_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
 
 
 def _run(recorder: RunRecorder) -> bool:
-    """[쓰임] 검산을 돌리고 결과를 로그 · 실행 기록에 남긴다. 모두 합격이면 True."""
+    """[쓰임] 검산을 돌리고 결과를 로그, 실행 기록에 남긴다. 모두 합격이면 True."""
     with record_run(recorder, "query.check_kr", {}) as run:
         started = time.perf_counter()
         con = connect()

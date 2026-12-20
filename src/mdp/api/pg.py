@@ -1,4 +1,4 @@
-"""PostgreSQL 에서 읽는 쪽 — 일봉 복사본 ``gold_kr_daily`` · 실행 기록 ``pipeline_runs`` (읽기만).
+"""PostgreSQL 에서 읽는 쪽 — 일봉 복사본 ``gold_kr_daily``, 실행 기록 ``pipeline_runs`` (읽기만).
 
 언제 쓰나: :func:`mdp.api.app.create_app_from_env` 가 ``MDP_PG_DSN`` 으로 만든다.
 읽고 쓰는 것: PostgreSQL 만 읽는다. 연결은 연결 풀(psycopg_pool)로 재사용한다.
@@ -111,7 +111,7 @@ class PostgresReader:
             params,
         )
         if not rows:
-            # 기간 안에 날이 없는 것과 종목이 없는 것을 가른다 (앞은 200 · 빈 목록, 뒤는 404).
+            # 기간 안에 날이 없는 것과 종목이 없는 것을 가른다 (앞은 200, 빈 목록, 뒤는 404).
             lineage = self._fetch(
                 "SELECT gold_version, loaded_run_id FROM gold_kr_daily WHERE symbol = %(symbol)s"
                 " LIMIT 1",
@@ -123,7 +123,7 @@ class PostgresReader:
         lineages = {(row["gold_version"], row["loaded_run_id"]) for row in rows}
         # 복사는 표 전체를 한 트랜잭션에 바꾼다 — 섞여 있으면 복사본이 이상하다
         if len(lineages) != 1:
-            raise StoreUnavailableError("복사본의 계보가 섞여 있다 (gold_version · loaded_run_id)")
+            raise StoreUnavailableError("복사본의 계보가 섞여 있다 (gold_version, loaded_run_id)")
         gold_version, loaded_run_id = lineages.pop()
         bars = [DailyBar.model_validate(row) for row in rows]
         return DailyPage(bars=bars, gold_version=gold_version, loaded_run_id=loaded_run_id)

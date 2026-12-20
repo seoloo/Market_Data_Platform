@@ -1,4 +1,4 @@
-"""한국투자증권 실시간 — 웹소켓 체결 글자 읽기 · 구독 메시지 만들기 (순수 함수, K-4).
+"""한국투자증권 실시간 — 웹소켓 체결 글자 읽기, 구독 메시지 만들기 (순수 함수, K-4).
 
 언제 쓰나: 실시간 받기(:mod:`mdp.stream.kis_produce`)와 시험이 부른다. Spark 스트림
           (:mod:`mdp.stream.kis_bars`)은 같은 칸 번호(:data:`FIELD`)로 Spark 안에서 읽는다.
@@ -8,10 +8,10 @@
 
 - 제어(JSON): 구독 응답 ``{"header": {"tr_id": …}, "body": {"rt_cd": "0", "msg1": …}}``,
   연결 확인 ``{"header": {"tr_id": "PINGPONG", …}}`` — 받은 그대로 pong 으로 돌려준다.
-- 체결(글자): ``0|H0STCNT0|003|<47 칸>^<47 칸>^<47 칸>`` — 첫 칸 0 = 평문 · 1 = 암호문,
+- 체결(글자): ``0|H0STCNT0|003|<47 칸>^<47 칸>^<47 칸>`` — 첫 칸 0 = 평문, 1 = 암호문,
   둘째 = TR, 셋째 = 건수, 넷째 = ``^`` 로 이은 값(한 건 47 칸, 건수만큼 이어 붙음).
 
-[이유] 체결 TR 은 ``H0STCNT0``(국내 주식 실시간 체결가, KRX) 하나만 허용한다. 주문 · 체결통보
+[이유] 체결 TR 은 ``H0STCNT0``(국내 주식 실시간 체결가, KRX) 하나만 허용한다. 주문, 체결통보
        TR(암호문으로 오는 것)은 구독 메시지를 만들 때부터 막는다(절대 규칙 1). 체결 번호가 없으므로
        '누적 거래량(``ACML_VOL``)' 을 체결 번호처럼 쓴다 — 체결마다 그 체결량만큼 늘어난다.
 """
@@ -69,7 +69,7 @@ class FrameKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Frame:
-    """[쓰임] 메시지 하나를 읽은 결과 — 종류 · TR · 체결이면 종목(첫 건) · 제어면 성공 여부와
+    """[쓰임] 메시지 하나를 읽은 결과 — 종류, TR, 체결이면 종목(첫 건), 제어면 성공 여부와
     문구."""
 
     kind: FrameKind
@@ -82,8 +82,8 @@ class Frame:
 def subscribe_message(
     approval_key: str, symbol: str, *, tr_id: str = TRADE_TR, subscribe: bool = True
 ) -> str:
-    """[쓰임] 구독(``tr_type=1``) · 해지(``2``) 메시지 — 허용한 실시간 TR 만.
-    [이유] 주문 · 체결통보 TR 은 허용 목록에 없어 보내기 전에 멈춘다."""
+    """[쓰임] 구독(``tr_type=1``), 해지(``2``) 메시지 — 허용한 실시간 TR 만.
+    [이유] 주문, 체결통보 TR 은 허용 목록에 없어 보내기 전에 멈춘다."""
     if tr_id not in ALLOWED_REALTIME:
         raise ForbiddenRequestError(f"허용하지 않은 실시간 TR 이라 구독하지 않는다: {tr_id}")
     if not (symbol.isalnum() and len(symbol) == 6):

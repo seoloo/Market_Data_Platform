@@ -2,13 +2,13 @@
 
 언제 쓰나: ``python -m mdp.api`` (:mod:`mdp.api.__main__`) 가 :func:`create_app_from_env` 로, 시험이
           :func:`create_app` 에 가짜 읽는 쪽을 끼워서.
-읽고 쓰는 것: 읽는 쪽(:mod:`mdp.api.store`)이 읽는다 — PostgreSQL ``gold_kr_daily`` ·
+읽고 쓰는 것: 읽는 쪽(:mod:`mdp.api.store`)이 읽는다 — PostgreSQL ``gold_kr_daily``,
               ``pipeline_runs``, Delta ``silver/kr_minute_bars``. 이 앱은 아무것도 쓰지 않는다.
 
-[이유] 오류를 셋으로 가른다(ADR 0013 규칙 6): 없는 종목 · 날 = 404,
-       잘못된 입력 · 너무 큰 요청 = 422, DB · 레이크가 꺼짐 = 503. 일봉 DB 가 꺼져도 분봉 경로는
+[이유] 오류를 셋으로 가른다(ADR 0013 규칙 6): 없는 종목, 날 = 404,
+       잘못된 입력, 너무 큰 요청 = 422, DB, 레이크가 꺼짐 = 503. 일봉 DB 가 꺼져도 분봉 경로는
        산다(읽는 쪽을 따로 주입한다).
-       경로 함수는 동기 ``def`` — 요청이 적고 psycopg · DuckDB 가 동기라 async 로 얻는 것이 없다
+       경로 함수는 동기 ``def`` — 요청이 적고 psycopg, DuckDB 가 동기라 async 로 얻는 것이 없다
        (FastAPI 가 동기 함수를 스레드 풀에서 돌린다).
 """
 
@@ -49,7 +49,7 @@ MAX_DAILY_SPAN_DAYS: Final = 1100
 DEFAULT_RUNS_LIMIT: Final = 20
 MAX_RUNS_LIMIT: Final = 100
 SYMBOL_PATTERN: Final = r"^[0-9A-Z]{6}$"
-"""종목 코드 — 6 자리 숫자 · 영대문자 (신형 영숫자 코드 포함)."""
+"""종목 코드 — 6 자리 숫자, 영대문자 (신형 영숫자 코드 포함)."""
 JOB_PATTERN: Final = r"^[a-z0-9_.]{1,64}$"
 
 SymbolPath = Annotated[
@@ -74,7 +74,7 @@ Lake = Annotated[LakeReader, Depends(get_lake)]
 
 
 def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
-    """[쓰임] 읽는 쪽 둘을 끼운 앱을 만든다. 읽는 쪽에 ``open`` · ``close`` 가 있으면 앱이 켜지고
+    """[쓰임] 읽는 쪽 둘을 끼운 앱을 만든다. 읽는 쪽에 ``open``, ``close`` 가 있으면 앱이 켜지고
     꺼질 때 부른다."""
 
     @asynccontextmanager
@@ -91,7 +91,7 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
     app = FastAPI(
         title="Market Data Platform 조회 API",
         version=API_VERSION,
-        description="읽기 전용. 일봉 · 실행 기록은 PostgreSQL, 분봉은 Delta(DuckDB). "
+        description="읽기 전용. 일봉, 실행 기록은 PostgreSQL, 분봉은 Delta(DuckDB). "
         "가격은 JSON 문자열로 내보낸다. 이 PC(127.0.0.1)에서만 연다 — 인증 없음(ADR 0013).",
         lifespan=lifespan,
     )
@@ -105,7 +105,7 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
 
     @app.get("/health", response_model=HealthResponse, responses={503: {"model": HealthResponse}})
     def health(db: Db, lake: Lake) -> JSONResponse:
-        """살아 있나 · 무엇이 꺼져 있나. 하나라도 꺼져 있으면 503 (몸통은 같은 모양)."""
+        """살아 있나, 무엇이 꺼져 있나. 하나라도 꺼져 있으면 503 (몸통은 같은 모양)."""
         postgres = _component(db.ping)
         lake_health = _component(lake.ping)
         ok = postgres.ok and lake_health.ok
@@ -127,7 +127,7 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
         start: Annotated[date | None, Query(description="첫 날 (포함). 없으면 처음부터")] = None,
         end: Annotated[date | None, Query(description="마지막 날 (포함). 없으면 끝까지")] = None,
     ) -> DailyResponse:
-        """하루 봉 + 분봉 ↔ 일봉 대조 결과. 응답에 계보(``gold_version`` · ``loaded_run_id``)."""
+        """하루 봉 + 분봉 ↔ 일봉 대조 결과. 응답에 계보(``gold_version``, ``loaded_run_id``)."""
         if start is not None and end is not None:
             if start > end:
                 raise HTTPException(422, "start 가 end 보다 늦다")
@@ -138,7 +138,7 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
             raise HTTPException(404, f"일봉이 없는 종목이다: {symbol}")
         if len(page.bars) > MAX_DAILY_ROWS:
             raise HTTPException(
-                422, f"결과가 상한({MAX_DAILY_ROWS} 줄)을 넘는다 — start · end 로 기간을 좁혀라"
+                422, f"결과가 상한({MAX_DAILY_ROWS} 줄)을 넘는다 — start, end 로 기간을 좁혀라"
             )
         return DailyResponse(
             symbol=symbol,
@@ -156,7 +156,7 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
         day: Annotated[date, Path(description="거래일 YYYY-MM-DD")],
         lake: Lake,
     ) -> MinutesResponse:
-        """그 종목 · 그날 1분봉 (Delta ``silver/kr_minute_bars`` 를 DuckDB 로 읽음)."""
+        """그 종목, 그날 1분봉 (Delta ``silver/kr_minute_bars`` 를 DuckDB 로 읽음)."""
         page = lake.minutes(symbol, day)
         if page is None:
             raise HTTPException(404, f"그날 분봉이 없다: {symbol} {day.isoformat()}")
@@ -195,7 +195,7 @@ def _component(ping: Callable[[], str]) -> ComponentHealth:
 
 
 def create_app_from_env() -> FastAPI:
-    """[쓰임] 환경 변수로 읽는 쪽을 만든 앱 — ``MDP_PG_DSN`` (PostgreSQL) ·
+    """[쓰임] 환경 변수로 읽는 쪽을 만든 앱 — ``MDP_PG_DSN`` (PostgreSQL),
               ``MDP_LAKE_ROOT`` (레이크).
     [이유] ``MDP_PG_DSN`` 이 없으면 DB 쪽만 '주소가 없다' 로 503 이고 분봉 경로는 산다."""
     import os

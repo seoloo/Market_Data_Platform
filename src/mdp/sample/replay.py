@@ -8,8 +8,8 @@
 읽고 쓰는 것: Kafka 토픽 :data:`SAMPLE_TOPIC` (지우고 새로 만든 뒤 쓰기,
               진짜 원문 토픽은 건드리지 않음).
 
-만드는 체결: :data:`REPLAY_DAY` 의 정규장 · 마감 봉마다 — 봉 하나를 체결 넷(:05 시가 · :20 고가 ·
-:35 저가 · :50 종가, 거래량은 넷으로 나눔), 마감 봉은 15:30:00 한 건. 칸 모양은 진짜 웹소켓
+만드는 체결: :data:`REPLAY_DAY` 의 정규장, 마감 봉마다 — 봉 하나를 체결 넷(:05 시가, :20 고가,
+:35 저가, :50 종가, 거래량은 넷으로 나눔), 마감 봉은 15:30:00 한 건. 칸 모양은 진짜 웹소켓
 (``0|H0STCNT0|001|<47 칸>``, :data:`mdp.kis.realtime.TRADE_COLUMNS`),
 메시지 시각 = 체결 시각 + 0.15 초.
 
@@ -71,12 +71,12 @@ class Trade:
 
 
 def _priced(market: Market, symbol: str, day: date) -> list[Bar]:
-    """[쓰임] 실시간 체결이 오는 봉 — 정규장 · 마감 봉(장 후는 다른 TR 이라 오지 않음)."""
+    """[쓰임] 실시간 체결이 오는 봉 — 정규장, 마감 봉(장 후는 다른 TR 이라 오지 않음)."""
     return [b for b in market.true_bars[symbol, day] if b.minute <= closing_minute(day)]
 
 
 def trades(market: Market, symbol: str, day: date) -> list[Trade]:
-    """[쓰임] 한 종목 · 하루 체결 전부 (결함 넣기 전)."""
+    """[쓰임] 한 종목, 하루 체결 전부 (결함 넣기 전)."""
     out: list[Trade] = []
     cum_volume = cum_value = 0
     for bar in _priced(market, symbol, day):
@@ -98,7 +98,7 @@ def trades(market: Market, symbol: str, day: date) -> list[Trade]:
 
 
 def _dropped(trade: Trade) -> bool:
-    """[쓰임] 보내지 않는 체결 (끊김 · 반쪽 분)."""
+    """[쓰임] 보내지 않는 체결 (끊김, 반쪽 분)."""
     if DROP[0] <= trade.minute <= DROP[1]:
         return True
     who, minute, before = PARTIAL

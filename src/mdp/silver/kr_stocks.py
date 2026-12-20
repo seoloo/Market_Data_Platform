@@ -7,10 +7,10 @@
 읽고 쓰는 것:
 - 읽기: Bronze ``kis/domestic/`` 의 페이지 파일 — 쓰기 전에 페이지마다 완료 표시의 SHA-256 과 맞춘다
 - 쓰기 (``<lake>/silver/``, Delta, 표 전체를 다시 씀):
-  ``kr_trading_calendar`` (날마다 개장 여부) · ``kr_daily_bars`` (일봉, 원주가 · 수정주가) ·
-  ``kr_minute_bars`` (분봉 + 장 구간) · ``kr_minute_quarantine`` (걸러 낸 분봉) ·
-  ``kr_minute_gaps`` (정규장 안 빈 구간) · ``kr_minute_audit_daily`` (종목 · 날마다 감사),
-  실행 기록(작업 ``silver.kr_stocks``, 표마다 Delta 버전 · 줄 수)
+  ``kr_trading_calendar`` (날마다 개장 여부), ``kr_daily_bars`` (일봉, 원주가, 수정주가),
+  ``kr_minute_bars`` (분봉 + 장 구간), ``kr_minute_quarantine`` (걸러 낸 분봉),
+  ``kr_minute_gaps`` (정규장 안 빈 구간), ``kr_minute_audit_daily`` (종목, 날마다 감사),
+  실행 기록(작업 ``silver.kr_stocks``, 표마다 Delta 버전, 줄 수)
 
 장 구간 (분봉 ``session``) — 시각을 못 박지 않고 자료로 정한다(2026-10-26 받은 자료로 확인):
 
@@ -150,7 +150,7 @@ def _local_minute(time_col: Any) -> Any:
 def parse_minutes(pages: Any, run_id: str) -> tuple[Any, Any]:
     """[쓰임] 분봉 페이지 → (깨끗한 분봉, 격리).
     같은 분이 두 번이면 값이 같으면 하나만 남기고, 다르면 모두 격리한다.
-    [이유] 가격이 0 이하거나 고가 < 저가 · 고가가 시가 · 종가보다 낮은 봉은 원천 오류라 봉을 만들지
+    [이유] 가격이 0 이하거나 고가 < 저가, 고가가 시가, 종가보다 낮은 봉은 원천 오류라 봉을 만들지
            않고 이유와 함께 격리 표로 옮긴다(지우지 않는다)."""
     from pyspark.sql import Window
     from pyspark.sql import functions as F
@@ -224,9 +224,9 @@ def parse_minutes(pages: Any, run_id: str) -> tuple[Any, Any]:
 
 
 def label_sessions(minutes: Any) -> Any:
-    """[쓰임] 분봉마다 장 구간(``regular`` · ``closing_auction`` · ``after_hours``)과 앞 봉과의
+    """[쓰임] 분봉마다 장 구간(``regular``, ``closing_auction``, ``after_hours``)과 앞 봉과의
     간격을 붙인다.
-    [이유] 마감 봉 = 오후에 마감 동시호가(10 분)만큼 빈 뒤 15:30 · 16:30 에 오는 첫 봉.
+    [이유] 마감 봉 = 오후에 마감 동시호가(10 분)만큼 빈 뒤 15:30, 16:30 에 오는 첫 봉.
            시각만으로 정하면 16:30 에 닫은 날을 틀린다."""
     from pyspark.sql import Window
     from pyspark.sql import functions as F
@@ -324,10 +324,10 @@ def _hhmm(minute_col: Any) -> Any:
 
 
 def audit_days(labelled: Any, gaps: Any, calendar: Any, run_id: str) -> Any:
-    """[쓰임] 종목 · 날마다 감사 한 줄 — 봉 수(구간별) · 첫 봉 · 마감 봉 · 빈 구간 · 달력 개장 여부
-    · 판정.
-    [이유] '그 날 자료가 온전한가' 를 한 표로 본다. 판정은 ``ok`` · ``no_closing_bar``(마감
-           동시호가 봉 없음) · ``not_open_in_calendar``(달력은 쉬는 날인데 분봉이 있음).
+    """[쓰임] 종목, 날마다 감사 한 줄 — 봉 수(구간별), 첫 봉, 마감 봉, 빈 구간, 달력 개장 여부,
+    판정.
+    [이유] '그 날 자료가 온전한가' 를 한 표로 본다. 판정은 ``ok``, ``no_closing_bar``(마감
+           동시호가 봉 없음), ``not_open_in_calendar``(달력은 쉬는 날인데 분봉이 있음).
            달력이 아직 없는 달은 비워 둔다."""
     from pyspark.sql import functions as F
 
@@ -368,10 +368,10 @@ def audit_days(labelled: Any, gaps: Any, calendar: Any, run_id: str) -> Any:
 
 
 def parse_daily(pages: Any, run_id: str) -> Any:
-    """[쓰임] 일봉 페이지 → 한 줄 = 종목 · 날 · 가격 기준(``raw`` · ``adjusted``).
-    [이유] 원천 칸(``flng_cls_code`` · ``prtt_rate`` · ``mod_yn`` · ``revl_issu_reas``)은 뜻을
+    """[쓰임] 일봉 페이지 → 한 줄 = 종목, 날, 가격 기준(``raw``, ``adjusted``).
+    [이유] 원천 칸(``flng_cls_code``, ``prtt_rate``, ``mod_yn``, ``revl_issu_reas``)은 뜻을
            확인하기 전이라 이름만 풀어 그대로 둔다. 거래량 0 인 날은 매매 정지로 보이는 날이라
-           ``volume_zero`` 로 표시한다(삼성전자 2018-05-02 · 03 — 분할 전 정지)."""
+           ``volume_zero`` 로 표시한다(삼성전자 2018-05-02, 03 — 분할 전 정지)."""
     from pyspark.sql import functions as F
 
     unit = r"price=(raw|adjusted)/symbol=([0-9A-Z]+)/month="

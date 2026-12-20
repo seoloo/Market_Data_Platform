@@ -10,11 +10,11 @@
 - 읽기: 한국투자증권 웹소켓 접속키(:meth:`mdp.kis.client.KisClient.approval_key`), 실시간 체결
   ``H0STCNT0`` (KRX)
 - 쓰기: Kafka 토픽 :data:`RAW_TOPIC` (값 = 받은 글자 그대로, 키 = 종목, 메시지 시각 = 받은 시각,
-  머리 ``source=kis_live``) · 실행 기록(작업 ``stream.kis_produce``)
+  머리 ``source=kis_live``), 실행 기록(작업 ``stream.kis_produce``)
 
 [이유] 원문 토픽은 '받은 그대로' 다(ADR 0009) — 스트림 처리 규칙을
        바꾸면 같은 원문으로 다시 만든다. 그래서 여기서는 거르지도 고치지도 않는다. 끊긴 동안 놓친
-       체결은 처리 쪽이 누적 거래량이 끊긴 것으로 알아챈다. 제어 메시지(구독 응답 · PINGPONG)는
+       체결은 처리 쪽이 누적 거래량이 끊긴 것으로 알아챈다. 제어 메시지(구독 응답, PINGPONG)는
        토픽에 넣지 않고 세기만 한다. 구독 실패(예: 구독 수 초과)는 조용히 넘기지 않고 멈춘다.
 """
 
@@ -54,7 +54,7 @@ class Sender(Protocol):
 
 
 class Socket(Protocol):
-    """[쓰임] 웹소켓의 모양 — 보내기 · 받기 · pong."""
+    """[쓰임] 웹소켓의 모양 — 보내기, 받기, pong."""
 
     async def send(self, message: str) -> None: ...
 
@@ -90,9 +90,9 @@ async def capture(
     recv_timeout_s: float = 5.0,
 ) -> None:
     """[쓰임] ``start_at`` 까지 기다렸다가 붙어 종목마다 구독하고, ``stop_at`` 까지 받은 체결을
-              보낸다. 끊기면 1 · 2 · 4 … 최대 30 초 쉬고 다시 붙어 다시 구독한다.
+              보낸다. 끊기면 1, 2, 4 … 최대 30 초 쉬고 다시 붙어 다시 구독한다.
     [이유] 체결 글자는 받은 그대로 보낸다(종목은 키로만). PINGPONG 은 받은 그대로 pong 으로 돌려준다
-           (공식 예제 방식) — 안 하면 서버가 연결을 끊는다(100 초, 공개 자료 · 확인 필요)."""
+           (공식 예제 방식) — 안 하면 서버가 연결을 끊는다(100 초, 공개 자료, 확인 필요)."""
     import websockets
 
     if len(symbols) > MAX_SUBSCRIPTIONS:
@@ -150,7 +150,7 @@ def _seoul_time(text: str) -> datetime:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """[쓰임] 명령줄 실행 (Spark 이미지 안 · Kafka 와 같은 네트워크에서)."""
+    """[쓰임] 명령줄 실행 (Spark 이미지 안, Kafka 와 같은 네트워크에서)."""
     import websockets
 
     from mdp.stream.kafka import KafkaSender, ensure_topic

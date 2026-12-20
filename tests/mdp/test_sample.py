@@ -1,6 +1,6 @@
-"""키 없는 샘플 시험 — 합성 시장 · 가짜 원천 · Bronze 만들기 · 재생 메시지 (Spark · Kafka 없이).
+"""키 없는 샘플 시험 — 합성 시장, 가짜 원천, Bronze 만들기, 재생 메시지 (Spark, Kafka 없이).
 
-Silver · Gold · 스트림까지 정답지와 맞추는 것은 ``python -m mdp.sample.demo --with-stream`` 이 한다.
+Silver, Gold, 스트림까지 정답지와 맞추는 것은 ``python -m mdp.sample.demo --with-stream`` 이 한다.
 """
 
 from __future__ import annotations

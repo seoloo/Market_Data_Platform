@@ -1,6 +1,6 @@
-"""오케스트레이션 도우미 시험 — 돌릴 날 정하기 · Spark 컨테이너 연결 목록.
+"""오케스트레이션 도우미 시험 — 돌릴 날 정하기, Spark 컨테이너 연결 목록.
 
-Airflow · Docker 없이 돈다.
+Airflow, Docker 없이 돈다.
 """
 
 from __future__ import annotations

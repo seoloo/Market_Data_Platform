@@ -5,11 +5,11 @@
     docker compose --profile spark run --rm spark python -m mdp.gold.kr_stocks
 
 읽고 쓰는 것:
-- 읽기: ``<lake>/silver/kr_minute_bars`` · ``kr_daily_bars``
+- 읽기: ``<lake>/silver/kr_minute_bars``, ``kr_daily_bars``
 - 쓰기 (``<lake>/gold/``, Delta, 표 전체를 다시 씀):
-  ``kr_daily_from_minutes`` (종목 · 날마다 분봉으로 만든 시고저종 · 거래량과 일봉 대조 결과) ·
-  ``kr_adjustment_events`` (원주가 ÷ 수정주가 비율이 바뀐 날 = 분할 · 병합 · 분배 같은 사건),
-  실행 기록(작업 ``gold.kr_stocks``, 표마다 Delta 버전 · 읽은 Silver 버전)
+  ``kr_daily_from_minutes`` (종목, 날마다 분봉으로 만든 시고저종, 거래량과 일봉 대조 결과),
+  ``kr_adjustment_events`` (원주가 ÷ 수정주가 비율이 바뀐 날 = 분할, 병합, 분배 같은 사건),
+  실행 기록(작업 ``gold.kr_stocks``, 표마다 Delta 버전, 읽은 Silver 버전)
 
 대조 결과 (``kr_daily_from_minutes.result``):
 
@@ -22,7 +22,7 @@
 | ``other`` | 그 밖 |
 | ``no_daily`` | 그 날 일봉을 아직 받지 않았다 |
 
-[이유] 원천이 체결 이력을 주지 않아 '정답 체결' 과 맞댈 수 없다. 대신 같은 원천의 두 표(분봉 ·
+[이유] 원천이 체결 이력을 주지 않아 '정답 체결' 과 맞댈 수 없다. 대신 같은 원천의 두 표(분봉,
        일봉)가 서로 맞는지를 날마다 보고, 다르면 원인 이름을 붙인다. 시고저종을 하나씩 따로 맞대야
        '종가만 다름(마감 봉 없음)' 과 '가격 기준이 다름' 을 가를 수 있다. 거래량은 분봉 합이
        일봉보다 작은 것이 보통이라(2026-10-26 확인 — 시간외 등으로 보임, 확인 필요) '같음' 이
@@ -50,7 +50,7 @@ ETF 수정주가는 반올림 때문에 비율이 날마다 0.001 % 쯤 흔들�
 
 
 def daily_from_minutes(minutes: Any, daily: Any, run_id: str) -> Any:
-    """[쓰임] 종목 · 날마다 분봉(정규장 + 마감 봉)으로 시고저종을 만들고 일봉 원주가 · 수정주가와
+    """[쓰임] 종목, 날마다 분봉(정규장 + 마감 봉)으로 시고저종을 만들고 일봉 원주가, 수정주가와
     맞댄다.
     [이유] 시가 = 첫 정규 봉의 시가, 종가 = 마감 동시호가 봉(없으면 마지막 정규 봉)의 종가. 장 후
            봉은 일봉 가격에 들어가지 않는다(2026-10-26 확인 — 두 주식 470 일 중 464 일이 이 규칙으로
@@ -125,7 +125,7 @@ def daily_from_minutes(minutes: Any, daily: Any, run_id: str) -> Any:
 def adjustment_events(daily: Any, run_id: str) -> Any:
     """[쓰임] 종목마다 원주가 ÷ 수정주가(종가) 비율이 앞 거래일보다 :data:`EVENT_TOLERANCE` 넘게
     바뀐 날.
-    [이유] 원천 일봉의 분할 표시 칸(``prtt_rate`` · ``mod_yn``)은 분할 날(삼성전자 2018-05-04)에도
+    [이유] 원천 일봉의 분할 표시 칸(``prtt_rate``, ``mod_yn``)은 분할 날(삼성전자 2018-05-04)에도
            비어 있었다(2026-10-26 확인). 그래서 표시가 아니라 두 가격의 비율이 바뀌는 날로 사건을
            찾는다. ``step`` 은 앞 비율 ÷ 새 비율 — 50:1 분할이면 50."""
     from pyspark.sql import Window

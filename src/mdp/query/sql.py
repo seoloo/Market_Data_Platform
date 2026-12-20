@@ -1,11 +1,11 @@
 """SQL 한 줄 실행 — Delta 표를 뷰로 등록한 DuckDB 에서 아무 SQL 이나 돌려 표로 보여 준다.
 
-언제 쓰나: 분석 · 시연 · 확인할 때, 호스트에서::
+언제 쓰나: 분석, 시연, 확인할 때, 호스트에서::
 
     python -m mdp.query.sql "SELECT trade_date, count(*) FROM silver_kr_minute_bars GROUP BY 1"
     python -m mdp.query.sql --views          # 쓸 수 있는 뷰 이름만
 
-읽고 쓰는 것: ``<lake>/silver/*`` · ``<lake>/gold/*`` Delta 표(읽기만) → 화면.
+읽고 쓰는 것: ``<lake>/silver/*``, ``<lake>/gold/*`` Delta 표(읽기만) → 화면.
 
 [이유] Spark 컨테이너를 띄우지 않고 1 초 안에 답을 본다 — 키 없는 시연에서도 이것으로 결과를
        보여 준다.

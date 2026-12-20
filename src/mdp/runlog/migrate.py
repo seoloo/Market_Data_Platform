@@ -2,7 +2,7 @@
 
 언제 쓰나: :class:`mdp.runlog.recorder.PostgresRecorder` 가 연결할 때마다 부른다(이미 적용된 것은
            건너뜀).
-읽고 쓰는 것: ``mdp/runlog/sql/*.sql`` (읽기) → PostgreSQL ``schema_migrations`` 표 · 그 파일이
+읽고 쓰는 것: ``mdp/runlog/sql/*.sql`` (읽기) → PostgreSQL ``schema_migrations`` 표, 그 파일이
               만드는 표.
 
 [이유] 이미 적용된 파일을 고치면 DB 마다 표 모양이 달라진다. 그래서 적용한 파일의 체크섬을 남기고,
@@ -34,7 +34,7 @@ READER_PASSWORD_ENV: Final = "MDP_API_PG_PASSWORD"
 
 @dataclass(frozen=True, slots=True)
 class Migration:
-    """[쓰임] SQL 파일 하나 — 번호 · 파일 이름 · 내용 · 내용의 SHA-256."""
+    """[쓰임] SQL 파일 하나 — 번호, 파일 이름, 내용, 내용의 SHA-256."""
 
     version: int
     filename: str
@@ -53,7 +53,7 @@ def load_migrations(sql_dir: Path = SQL_DIR) -> list[Migration]:
             raise ValueError(f"마이그레이션 파일 이름 규칙(NNN_이름.sql)과 다르다: {path.name}")
         version = int(match.group(1))
         if version in filename_by_version:
-            raise ValueError(f"번호가 겹친다: {filename_by_version[version]} · {path.name}")
+            raise ValueError(f"번호가 겹친다: {filename_by_version[version]}, {path.name}")
         filename_by_version[version] = path.name
         sql = path.read_text(encoding="utf-8")
         migrations.append(
