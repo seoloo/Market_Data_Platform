@@ -28,6 +28,13 @@ api = [
     "uvicorn>=0.30",
     "psycopg_pool>=3.2",
 ]
+# 변동성 예측 학습(src/mdp/ml, ADR 0014) — 호스트에서 `python -m mdp.ml.train`. lake, api 와 함께 설치한다.
+# 버전을 고정한다: 등록 모델 별칭(`champion`)은 MLflow 2.3 부터, 이 저장소는 3.18.2 에서 확인했다(ADR 0014).
+ml = [
+    "mlflow==3.18.2",
+    "scikit-learn==1.10.0",
+    "numpy>=2.0",
+]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
@@ -40,6 +47,9 @@ dev = [
     # 조회 API(src/mdp/api) 시험, 타입 검사에 필요한 것만 — uvicorn 은 `python -m mdp.api` 를 돌릴 때만 쓴다
     "fastapi>=0.115",
     "psycopg_pool>=3.2",
+    # 변동성 예측 학습(src/mdp/ml) 시험, 타입 검사에 필요한 것만 — mlflow 는 dev 에 넣지 않는다(무겁다).
+    "numpy>=2.0",
+    "scikit-learn>=1.5",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -107,9 +117,17 @@ show_error_codes = true
 files = ["src", "tests"]
 
 # pyspark, delta, confluent_kafka, websockets 는 Spark 이미지(docker/spark) 안에만 있다 —
-# 호스트 mypy 는 타입 정보 없이 지나간다.
+# 호스트 mypy 는 타입 정보 없이 지나간다. mlflow, sklearn 도 같다(CI 는 dev 만 설치하고, 타입 정보도 없다).
 [[tool.mypy.overrides]]
-module = ["pyspark.*", "delta.*", "confluent_kafka.*", "websockets.*", "uvicorn.*"]
+module = [
+    "pyspark.*",
+    "delta.*",
+    "confluent_kafka.*",
+    "websockets.*",
+    "uvicorn.*",
+    "mlflow.*",
+    "sklearn.*",
+]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
@@ -177,4 +195,17 @@ forbidden_modules = ["mdp.silver", "mdp.gold", "mdp.stream", "mdp.reconcile"]
 name = "조회 API(api)는 쓰는 쪽(spark, bronze, silver, gold)을 import 하지 않는다"
 type = "forbidden"
 source_modules = ["mdp.api"]
+forbidden_modules = ["mdp.spark", "mdp.bronze", "mdp.silver", "mdp.gold"]
+
+[[tool.importlinter.contracts]]
+name = "조회 API(api)는 학습 코드(ml)를 import 하지 않는다 (열 이름 상수 schema 만 예외)"
+type = "forbidden"
+source_modules = ["mdp.api"]
+forbidden_modules = ["mdp.ml"]
+ignored_imports = ["mdp.api.predict -> mdp.ml.schema"]
+
+[[tool.importlinter.contracts]]
+name = "학습(ml)은 쓰는 쪽(spark, bronze, silver, gold)을 import 하지 않는다"
+type = "forbidden"
+source_modules = ["mdp.ml"]
 forbidden_modules = ["mdp.spark", "mdp.bronze", "mdp.silver", "mdp.gold"]

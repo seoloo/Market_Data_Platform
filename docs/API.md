@@ -37,6 +37,7 @@ python -m mdp.api                                                           # ht
 | `/v1/daily/{symbol}` | `gold_kr_daily` | 하루 봉 + 분봉 ↔ 일봉 대조 결과, **계보** `gold_version`, `loaded_run_id` | `start`, `end` (선택, `YYYY-MM-DD`, 포함) |
 | `/v1/minutes/{symbol}/{date}` | Delta `silver/kr_minute_bars` (DuckDB) | 그날 1분봉 전부, `silver_version` | — |
 | `/v1/runs` | `pipeline_runs` | 최근 실행(시작 시각 내림차순). 인자 원문은 싣지 않고 `params_sha256`만 | `job`(선택), `limit`(1 ~ 100, 기본 20) |
+| `/v1/predict/vol/{symbol}` | Delta `gold/kr_vol_features`(DuckDB), MLflow 별칭 `champion` | 향후 20 거래일 실현 변동성(연율) 예측, **계보** `model_version`, `mlflow_run_id`, `feature_version` ([ML](ML.md)) | — |
 
 `symbol`은 6 자리(숫자, 영대문자, 예: `005930`).
 
@@ -47,7 +48,7 @@ python -m mdp.api                                                           # ht
 | 200 | 정상. 일봉 기간 안에 날이 없으면 200, 빈 목록(종목은 있다) |
 | 404 | 없는 종목(일봉), 그날 분봉 없음(휴장일, 종목 없음), 없는 `job` |
 | 422 | 종목 코드, 날짜, `limit`, `job` 모양이 틀림, `start`가 `end`보다 늦음, 기간이 1,100 일 초과, 결과가 1,000 줄 초과(자르지 않고 거절 — 기간을 좁힌다) |
-| 503 | PostgreSQL, 레이크를 읽을 수 없음. `detail`에 종류만 적는다(주소, 비밀번호는 싣지 않는다) |
+| 503 | PostgreSQL, 레이크를 읽을 수 없음. 예측 경로는 MLflow, 특징 표를 읽을 수 없을 때(이 경로만 503, 나머지는 그대로). `detail`에 종류만 적는다(주소, 비밀번호는 싣지 않는다) |
 
 ### 가격은 JSON 문자열이다
 

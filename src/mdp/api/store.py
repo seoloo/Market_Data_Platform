@@ -15,9 +15,16 @@ from __future__ import annotations
 from datetime import date
 from typing import Protocol, runtime_checkable
 
-from mdp.api.schemas import DailyPage, MinutePage, RunItem, SymbolItem
+from mdp.api.schemas import DailyPage, MinutePage, PredictResponse, RunItem, SymbolItem
 
-__all__ = ["Closable", "DbReader", "LakeReader", "StoreUnavailableError", "UnavailableStore"]
+__all__ = [
+    "Closable",
+    "DbReader",
+    "LakeReader",
+    "PredictReader",
+    "StoreUnavailableError",
+    "UnavailableStore",
+]
 
 
 class StoreUnavailableError(Exception):
@@ -65,6 +72,17 @@ class LakeReader(Protocol):
         ...
 
 
+class PredictReader(Protocol):
+    """[쓰임] 예측을 내주는 것 — 특징 표의 최신 행에 champion 모델을 적용(ADR 0014). 못 하면
+    StoreUnavailableError.
+    [이유] 일봉 DB, 분봉 레이크와 **따로** 둔다 — MLflow 가 꺼져도 다른 경로는 산다(ADR 0013 규칙
+    6)."""
+
+    def predict(self, symbol: str) -> PredictResponse | None:
+        """[쓰임] 그 종목의 예측. 종목이 특징 표에 없거나 최신 행의 특징이 비면 None."""
+        ...
+
+
 class UnavailableStore:
     """[쓰임] 주소, 경로를 받지 못했을 때 읽는 쪽 자리를 채운다 — 부르면 늘 이유와 함께 503.
     [이유] 환경 변수가 빠졌다고 앱이 못 켜지면, 켜진 쪽 경로까지 죽는다."""
@@ -90,4 +108,7 @@ class UnavailableStore:
         raise self._fail()
 
     def minutes(self, symbol: str, day: date) -> MinutePage | None:
+        raise self._fail()
+
+    def predict(self, symbol: str) -> PredictResponse | None:
         raise self._fail()

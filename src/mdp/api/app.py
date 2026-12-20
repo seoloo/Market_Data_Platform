@@ -1,4 +1,4 @@
-"""조회 API 앱 — 경로 다섯 개, 읽기만(GET).
+"""조회 API 앱 — 경로 여섯 개(조회 다섯, 예측 하나), 읽기만(GET).
 
 언제 쓰나: ``python -m mdp.api`` (:mod:`mdp.api.__main__`) 가 :func:`create_app_from_env` 로, 시험이
           :func:`create_app` 에 가짜 읽는 쪽을 끼워서.
@@ -27,10 +27,18 @@ from mdp.api.schemas import (
     DailyResponse,
     HealthResponse,
     MinutesResponse,
+    PredictResponse,
     RunsResponse,
     SymbolsResponse,
 )
-from mdp.api.store import Closable, DbReader, LakeReader, StoreUnavailableError, UnavailableStore
+from mdp.api.store import (
+    Closable,
+    DbReader,
+    LakeReader,
+    PredictReader,
+    StoreUnavailableError,
+    UnavailableStore,
+)
 from mdp.logs import log_json
 
 __all__ = [
@@ -69,17 +77,30 @@ def get_lake(request: Request) -> LakeReader:
     return lake
 
 
+def get_predictor(request: Request) -> PredictReader:
+    """[쓰임] 이 앱에 끼운 예측 읽는 쪽."""
+    predictor: PredictReader = request.app.state.predictor
+    return predictor
+
+
 Db = Annotated[DbReader, Depends(get_db)]
 Lake = Annotated[LakeReader, Depends(get_lake)]
+Predictor = Annotated[PredictReader, Depends(get_predictor)]
 
 
-def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
-    """[쓰임] 읽는 쪽 둘을 끼운 앱을 만든다. 읽는 쪽에 ``open``, ``close`` 가 있으면 앱이 켜지고
-    꺼질 때 부른다."""
+def create_app(db: DbReader, lake: LakeReader, predictor: PredictReader | None = None) -> FastAPI:
+    """[쓰임] 읽는 쪽(일봉 DB, 분봉 레이크, 예측)을 끼운 앱을 만든다. 읽는 쪽에 ``open``,
+    ``close`` 가 있으면
+    앱이 켜지고 꺼질 때 부른다. 예측 쪽을 주지 않으면 예측 경로만 503 이다."""
+    predict_reader: PredictReader = (
+        predictor
+        if predictor is not None
+        else UnavailableStore("예측 모델이 연결되지 않았다 (MDP_MLFLOW_URI)")
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        closables = [r for r in (db, lake) if isinstance(r, Closable)]
+        closables = [r for r in (db, lake, predict_reader) if isinstance(r, Closable)]
         for reader in closables:
             reader.open()
         try:
@@ -97,6 +118,7 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
     )
     app.state.db = db
     app.state.lake = lake
+    app.state.predictor = predict_reader
 
     @app.exception_handler(StoreUnavailableError)
     def _unavailable(request: Request, exc: StoreUnavailableError) -> JSONResponse:
@@ -183,6 +205,21 @@ def create_app(db: DbReader, lake: LakeReader) -> FastAPI:
             raise HTTPException(404, f"그 작업의 실행 기록이 없다: {job}")
         return RunsResponse(count=len(items), runs=items)
 
+    @app.get(
+        "/v1/predict/vol/{symbol}",
+        response_model=PredictResponse,
+        responses={404: {"description": "특징 표에 없거나 최신 행의 특징이 빈 종목"}},
+    )
+    def predict_vol(symbol: SymbolPath, predictor: Predictor) -> PredictResponse:
+        """종목의 향후 20 거래일 실현 변동성(연율) 예측 — 특징 표 최신 행에 별칭 champion
+        모델을 적용.
+        응답에 계보(``model_version``, ``mlflow_run_id``, ``feature_version``). 방향, 매매 신호가
+        아니다."""
+        result = predictor.predict(symbol)
+        if result is None:
+            raise HTTPException(404, f"예측할 특징이 없는 종목이다: {symbol}")
+        return result
+
     return app
 
 
@@ -196,8 +233,9 @@ def _component(ping: Callable[[], str]) -> ComponentHealth:
 
 def create_app_from_env() -> FastAPI:
     """[쓰임] 환경 변수로 읽는 쪽을 만든 앱 — ``MDP_PG_DSN`` (PostgreSQL),
-              ``MDP_LAKE_ROOT`` (레이크).
-    [이유] ``MDP_PG_DSN`` 이 없으면 DB 쪽만 '주소가 없다' 로 503 이고 분봉 경로는 산다."""
+              ``MDP_LAKE_ROOT`` (레이크), ``MDP_MLFLOW_URI`` (예측 모델).
+    [이유] ``MDP_PG_DSN`` 이 없으면 DB 쪽만 '주소가 없다' 로 503 이고 분봉 경로는 산다. 예측도
+    같다."""
     import os
 
     from mdp.api.lake import DuckLakeReader, lake_root
@@ -210,4 +248,16 @@ def create_app_from_env() -> FastAPI:
         db = PostgresReader(dsn)
     else:
         db = UnavailableStore("PostgreSQL 주소가 없다 (MDP_PG_DSN)")
-    return create_app(db, DuckLakeReader(lake_root()))
+    predictor: PredictReader
+    mlflow_uri = os.environ.get("MDP_MLFLOW_URI")
+    if mlflow_uri:
+        from mdp.api.predict import ChampionPredictor, MlflowChampionSource
+
+        predictor = ChampionPredictor(
+            lake_root(),
+            MlflowChampionSource(mlflow_uri),
+            refresh_seconds=float(os.environ.get("MDP_PREDICT_REFRESH_S", "60")),
+        )
+    else:
+        predictor = UnavailableStore("MLflow 주소가 없다 (MDP_MLFLOW_URI)")
+    return create_app(db, DuckLakeReader(lake_root()), predictor)

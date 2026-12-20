@@ -17,7 +17,7 @@ import socket
 from collections.abc import Iterable, Mapping
 from typing import Any, Final
 
-__all__ = ["AIRFLOW_TO_SPARK", "host_sources", "spark_mounts"]
+__all__ = ["AIRFLOW_TO_ML", "AIRFLOW_TO_SPARK", "host_sources", "ml_mounts", "spark_mounts"]
 
 AIRFLOW_TO_SPARK: Final = {
     "/opt/mdp/src": ("/app/src", True),
@@ -26,6 +26,13 @@ AIRFLOW_TO_SPARK: Final = {
     "/opt/mdp/bronze": ("/lake/bronze", True),
 }
 """Airflow 안 경로 → (Spark 컨테이너 안 경로, 읽기만?) — compose 의 spark 서비스와 같은 배치."""
+
+AIRFLOW_TO_ML: Final = {
+    "/opt/mdp/src": ("/app/src", True),
+    "/opt/mdp/lake": ("/lake", True),
+}
+"""Airflow 안 경로 → (학습 컨테이너 안 경로, 읽기만?) — compose 의 ml-train 서비스와 같은 배치.
+학습은 레이크를 읽기만 한다(쓰는 것은 MLflow 서버가 하는 일)."""
 
 
 def host_sources(mounts: Iterable[Mapping[str, Any]]) -> dict[str, str]:
@@ -46,6 +53,18 @@ def spark_mounts(sources: Mapping[str, str]) -> list[tuple[str, str, str, bool]]
     return [
         (sources[inside], target, "bind", read_only)
         for inside, (target, read_only) in AIRFLOW_TO_SPARK.items()
+    ]
+
+
+def ml_mounts(sources: Mapping[str, str]) -> list[tuple[str, str, str, bool]]:
+    """[쓰임] 학습 컨테이너에 붙일 목록 ``(호스트 경로, 안 경로, 종류, 읽기만)``. 없는 연결이
+    있으면 멈춘다."""
+    missing = [inside for inside in AIRFLOW_TO_ML if inside not in sources]
+    if missing:
+        raise RuntimeError(f"Airflow 컨테이너에 이 연결이 없다: {missing}")
+    return [
+        (sources[inside], target, "bind", read_only)
+        for inside, (target, read_only) in AIRFLOW_TO_ML.items()
     ]
 
 

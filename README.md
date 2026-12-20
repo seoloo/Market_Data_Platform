@@ -111,7 +111,7 @@ flowchart LR
 
 ## 설계 결정
 
-결정마다 맥락, 다른 안, 치르는 값, 잰 근거를 [결정 기록(ADR) 12 개](docs/adr/README.md)로 남겼다.
+결정마다 맥락, 다른 안, 치르는 값, 잰 근거를 [결정 기록(ADR) 14 개](docs/adr/README.md)로 남겼다.
 
 | 결정 | 한 줄 근거 |
 |---|---|
@@ -127,6 +127,8 @@ flowchart LR
 | [스트림: 원문 토픽, 확정된 분만](docs/adr/0009-stream-raw-topic.md) | 원문을 다시 읽어 장 마지막 봉 확정 |
 | [대사: 배치가 정답, 원인은 원문으로](docs/adr/0010-reconcile-batch-is-truth.md) | 합성 재생의 원인 숫자가 정답지와 같다 |
 | [공개 시연은 합성 데이터 + 정답지](docs/adr/0011-synthetic-sample.md) | 감사가 일하는 것을 숫자로 보여 준다 |
+| [조회 API 는 FastAPI, 읽기 전용, 계보를 싣는다](docs/adr/0013-fastapi-read-api.md) | 일봉 753 줄 SHA-256, 분봉 298,736 봉이 직접 센 값과 같다 |
+| [변동성 예측: MLflow 로 기록, 기준을 넘은 모델만 운영](docs/adr/0014-ml-vol-forecast-mlflow.md) | 시험 RMSE 모델 0.2338, EWMA 0.2549, 직전 20일 0.2763, 동률 모델은 승격 거절 |
 
 ## 진짜 데이터로 돌리기
 

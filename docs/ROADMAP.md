@@ -95,7 +95,7 @@ git 이력에만 있다.
 | 단계 | 내용 | 상태 |
 |---|---|---|
 | E-1 | 조회 API — FastAPI 로 일봉, 분봉, 실행 상태를 읽기 전용으로 내준다. 응답에 계보(Delta 버전, 실행 id)를 싣는다 | ✅ 2026-12-20 [ADR 0013](adr/0013-fastapi-read-api.md), [API](API.md) — 응답 일봉 753 줄 SHA-256, 분봉 298,736 봉이 직접 센 값과 같음, 중앙값 일봉 6.6 ms, 분봉 27 ms, `mdp_reader` 쓰기 거부 |
-| E-2 | ML 파이프라인 — Gold 로 학습(Airflow) → MLflow 에 실험 기록, 모델 등록 → 기준을 넘은 모델만 운영으로 → E-1 API 가 예측을 내준다. 주제는 종목별 향후 20 거래일 실현 변동성(방향 예측 제외) | ⬜ 계획, [ADR 0014](adr/0014-ml-vol-forecast-mlflow.md)(제안), 그림 [6](diagrams/06_e2_ml_flow.png), [7](diagrams/07_e2_architecture.png) |
+| E-2 | ML 파이프라인 — Gold 로 학습(Airflow) → MLflow 에 실험 기록, 모델 등록 → 기준을 넘은 모델만 운영으로 → E-1 API 가 예측을 내준다. 주제는 종목별 향후 20 거래일 실현 변동성(방향 예측 제외) | ✅ 2026-12-20 [ADR 0014](adr/0014-ml-vol-forecast-mlflow.md), [ML](ML.md), 그림 [6](diagrams/06_e2_ml_flow.png), [7](diagrams/07_e2_architecture.png) — 특징 표 3,480,030 줄(DuckDB 재계산과 같음), 시험 RMSE 모델 0.2338, EWMA 0.2549, 직전 20일 0.2763, 같은 입력으로 다시 학습한 지표 완전히 같음, 동률 모델은 승격 거절, MLflow를 끄면 예측 경로만 503 |
 | E-3 | 배포 — 이 PC 의 작은 k8s(kind 또는 minikube)에 API, MLflow 를 올리고, 가능하면 Airflow 는 Helm 으로. Spark 는 Docker 에 둔다(PC 자원, ADR 0007) | ⬜ 계획 |
 | E-4 | 감시 — Prometheus 로 API 응답 시간, 파이프라인 실패, Kafka 지연(lag)을 모으고 Grafana 화면으로 | ⬜ 계획 |
 
