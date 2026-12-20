@@ -72,6 +72,8 @@ services:
       MDP_API_HOST: 0.0.0.0        # 컨테이너 안의 주소 — 밖으로는 아래 ports 가 127.0.0.1 에만 연다
       MDP_LAKE_ROOT: /lake
       MDP_PG_DSN: postgresql://mdp_reader:${MDP_API_PG_PASSWORD:-mdp_reader_local_only}@host.docker.internal:56432/mdp
+      # 변동성 예측(E-2): MLflow 서버는 `--profile ml` 로 따로 켠다 — 꺼져 있으면 예측 경로만 503
+      MDP_MLFLOW_URI: http://host.docker.internal:58050
     ports:
       - "127.0.0.1:58000:58000"
     volumes:
