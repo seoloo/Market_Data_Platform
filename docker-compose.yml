@@ -81,6 +81,65 @@ services:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
+  # MLflow 서버(E-2, ADR 0014) — 실험, 모델 레지스트리. 인증이 없어 이 PC(127.0.0.1)에서만 연다.
+  # 같은 이미지(mdp-ml)를 학습(ml-train, Airflow train 작업)도 쓴다. PostgreSQL 은 `--profile db` 로 같이 켠다.
+  # 모델 파일은 서버가 /mlflow/artifacts 에 저장한다(--serve-artifacts) — 클라이언트는 HTTP 로 올리고 내려받아,
+  # 학습 컨테이너, API 가 이 폴더를 따로 붙이지 않는다.
+  mlflow-db-init:
+    image: postgres:17.6
+    profiles: ["ml"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${MDP_PG_PASSWORD:-mdp_local_only}
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        psql -h postgres -U mdp -d mdp -tc "SELECT 1 FROM pg_database WHERE datname = 'mlflow'"
+        | grep -q 1 || psql -h postgres -U mdp -d mdp -c "CREATE DATABASE mlflow"
+
+  mlflow:
+    build: docker/ml
+    image: mdp-ml:0.1.0
+    profiles: ["ml"]
+    depends_on:
+      mlflow-db-init:
+        condition: service_completed_successfully
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=postgresql+psycopg2://mdp:${MDP_PG_PASSWORD:-mdp_local_only}@postgres:5432/mlflow
+      - --artifacts-destination=/mlflow/artifacts
+      - --serve-artifacts
+      # 호스트 이름 검사 — 이 PC 안(127.0.0.1)과 같은 네트워크의 컨테이너(mlflow:5000)에서만 부른다
+      - --allowed-hosts=127.0.0.1:58050,localhost:58050,mlflow:5000,host.docker.internal:58050
+    ports:
+      - "127.0.0.1:58050:5000"
+    volumes:
+      - ${MDP_MLFLOW_ARTIFACTS:-./data/mlflow-artifacts}:/mlflow/artifacts
+    restart: unless-stopped
+
+  # 학습 한 번(E-2) — 특징 표(gold/kr_vol_features)를 읽어 학습, 평가, MLflow 등록, 승격 판정. 레이크는 읽기만.
+  ml-train:
+    image: mdp-ml:0.1.0
+    profiles: ["ml"]
+    depends_on:
+      - mlflow
+    command: ["python", "-m", "mdp.ml.train"]
+    environment:
+      MDP_LAKE_ROOT: /lake
+      MDP_MLFLOW_URI: http://mlflow:5000
+      MDP_PG_DSN: ${MDP_PG_DSN_CONTAINER:-postgresql://mdp:mdp_local_only@host.docker.internal:56432/mdp}
+      MDP_GIT_COMMIT: ${MDP_GIT_COMMIT:-unknown}   # 컨테이너에는 .git 이 없다 — 호스트에서 `git rev-parse HEAD` 로 넘긴다
+    volumes:
+      - ./src:/app/src:ro
+      - ${MDP_LAKE_ROOT:-./data/lake}:/lake:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   # Airflow 자체 기록(DAG 실행, 작업 상태)을 담을 DB 'airflow' 를 같은 PostgreSQL 에 만든다(이미 있으면 그대로).
   airflow-db-init:
     image: postgres:17.6
@@ -124,6 +183,8 @@ services:
       MDP_SPARK_PG_DSN: ${MDP_PG_DSN_CONTAINER:-postgresql://mdp:mdp_local_only@host.docker.internal:56432/mdp}
       MDP_SPARK_MEMORY: ${MDP_SPARK_MEMORY:-6g}
       MDP_SPARK_CORES: ${MDP_SPARK_CORES:-8}
+      # 주간 학습(mdp_ml_weekly) — 학습 컨테이너에 넘기는 git 커밋(컨테이너에는 .git 이 없다)
+      MDP_GIT_COMMIT: ${MDP_GIT_COMMIT:-unknown}
       # 받기 작업(bronze.kis)의 한국투자증권 키 — 시세 조회만. kis-capture 와 같이 이 이름들만 넘긴다.
       MDP_KIS_ENV: ${MDP_KIS_ENV:-demo}
       KIS_APP_KEY: ${KIS_APP_KEY:-}
