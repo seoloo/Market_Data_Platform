@@ -161,3 +161,28 @@ def test_zero_volume_stop_gives_null_ratio_and_market_vol_is_the_daily_mean(spar
     expected = statistics.fmean(v for v in vols if v is not None)
     assert result[("000004", day)]["market_vol_20d"] == pytest.approx(expected)
     assert result[("000005", day)]["market_vol_20d"] == pytest.approx(expected)
+
+
+def test_output_columns_match_what_training_reads(spark: Any) -> None:
+    """학습이 읽는 열 이름, 정답 기간, 연율화가 특징 표를 만드는 쪽과 같다(mdp.ml.schema)."""
+    from mdp.gold.kr_vol_features import LABEL_HORIZON_DAYS
+    from mdp.ml.schema import ANNUALIZATION_DAYS as ML_ANNUALIZATION
+    from mdp.ml.schema import FEATURE_COLUMNS, HORIZON_DAYS, LABEL_COLUMN
+
+    frame = build_features(_frame(spark, _series("000001", 1)), 1, "a")
+    assert set(FEATURE_COLUMNS) | {LABEL_COLUMN} <= set(frame.columns)
+    assert frame.columns == [
+        "symbol",
+        "trade_date",
+        "ret_1d",
+        "vol_5d",
+        "vol_20d",
+        "vol_60d",
+        "volume_ratio_20d",
+        "market_vol_20d",
+        "label_vol_20d",
+        "silver_version",
+        "run_id",
+    ]
+    assert LABEL_HORIZON_DAYS == HORIZON_DAYS
+    assert ANNUALIZATION_DAYS == ML_ANNUALIZATION
