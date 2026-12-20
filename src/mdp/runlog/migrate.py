@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,8 @@ __all__ = ["Migration", "apply_migrations", "load_migrations"]
 
 SQL_DIR: Final = Path(__file__).resolve().parent / "sql"
 _FILENAME: Final = re.compile(r"^(\d{3})_[a-z0-9_]+\.sql$")
+READER_PASSWORD_ENV: Final = "MDP_API_PG_PASSWORD"
+"""조회 API 읽기 전용 역할(008)의 비밀번호 환경 변수 — 없으면 SQL 의 시연용 기본값."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +79,7 @@ def apply_migrations(
     applied_sha256_by_version = {int(version): str(sha) for version, sha in rows}
 
     # 2 단계: 적용된 것은 체크섬만 대조하고, 새 것은 하나씩 적용한다.
+    reader_password = os.environ.get(READER_PASSWORD_ENV)
     applied_now: list[str] = []
     for migration in load_migrations(sql_dir):
         recorded_sha256 = applied_sha256_by_version.get(migration.version)
@@ -87,6 +91,13 @@ def apply_migrations(
                 )
             continue
         with connection.transaction():
+            if reader_password:
+                # [이유] SQL 파일은 환경 변수를 못 읽는다 — 008 이 쓸 비밀번호를 이 트랜잭션 안의
+                #        세션 설정으로 넘긴다. 파일 내용(체크섬)은 그대로고, 비밀번호는 DB 에만
+                #        간다(기록 표에 남지 않는다).
+                connection.execute(
+                    "SELECT set_config('mdp.reader_password', %s, true)", (reader_password,)
+                )
             connection.execute(migration.sql.encode("utf-8"))
             connection.execute(
                 "INSERT INTO schema_migrations (version, filename, sha256) VALUES (%s, %s, %s)",
