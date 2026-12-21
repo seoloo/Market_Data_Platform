@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import uuid
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -277,7 +276,7 @@ SOURCES: Final[tuple[Source, ...]] = (
             Col("close_rounded", "integer", "measure"),
             Col("volume_rounded", "integer", "measure"),
         ),
-        (Calc("match", "종가 일치율", formulas.TABLEAU_MATCH_RATE, "p1.0%"),),
+        (Calc("match", "종가 일치율", formulas.TABLEAU_MATCH_RATE, "p0%"),),
     ),
 )
 
@@ -565,6 +564,31 @@ def _datasource(parent: ET.Element, src: Source, directory: str) -> None:
         _column_def(ds, source_col)
     for source_calc in src.calcs:
         _calc_def(ds, source_calc)
+    _palette_style(ds, src)
+
+
+def _palette_style(ds: ET.Element, src: Source) -> None:
+    """[쓰임] 이 데이터 소스를 쓰는 시트의 색 열마다 값별 색을 고정한다. 색 지정은 데이터 소스의
+    ``style`` 에 둔다(시트 안에 두면 Tableau 가 무시한다 — 2026.3 에서 확인)."""
+    wanted = {(sheet.color, sheet.palette) for sheet in SHEETS if sheet.source == src.csv}
+    pairs = sorted((c, p) for c, p in wanted if c and p)
+    if not pairs:
+        return
+    for color_col, _ in pairs:
+        _, _, name, kind = _instance(src, dim(color_col))
+        instance = _el(
+            ds,
+            "column-instance",
+            {"column": f"[{color_col}]", "derivation": "None", "name": f"[{name}]"},
+        )
+        instance.set("pivot", "key")
+        instance.set("type", kind)
+    rule = _el(_el(ds, "style"), "style-rule", element="mark")
+    for color_col, palette in pairs:
+        enc = _el(rule, "encoding", attr="color", type="palette")
+        enc.set("field", f"[{_color_instance(src, color_col)}]")
+        for label, color in PALETTES[palette].items():
+            _el(_el(enc, "map", to=color), "bucket").text = f'"{label}"'
 
 
 def _column_def(parent: ET.Element, col: Col) -> ET.Element:
@@ -645,19 +669,29 @@ def _sheet_xml(parent: ET.Element, sheet: Sheet, src: Source) -> None:
             "column-instance",
             {"column": f"[{base}]", "derivation": derivation, "name": f"[{name}]"},
         ).attrib.update({"pivot": "key", "type": kind})
+    if sheet.sort_desc:
+        dimension = next(r for r in (*sheet.rows, *sheet.cols) if r.kind == "dim")
+        measure = next(r for r in (*sheet.rows, *sheet.cols) if r.kind != "dim")
+        _el(
+            view,
+            "sort",
+            {
+                "class": "computed",
+                "column": f"[{src.ds_name}].[{_instance(src, dimension)[2]}]",
+                "direction": "DESC",
+                "using": f"[{src.ds_name}].[{_instance(src, measure)[2]}]",
+            },
+        )
     _el(view, "aggregation", value="true")
 
     style = _el(table, "style")
+    if sheet.color and len(sheet.cols) > 1:
+        label_rule = _el(style, "style-rule", element="label")
+        field = f"[{src.ds_name}].[{_color_instance(src, sheet.color)}]"
+        _el(label_rule, "format", attr="display", field=field, value="false")
     worksheet_rule = _el(style, "style-rule", element="worksheet")
     for scope in ("cols", "rows"):
         _el(worksheet_rule, "format", attr="display-field-labels", scope=scope, value="false")
-    if sheet.palette and sheet.color:
-        mark_rule = _el(style, "style-rule", element="mark")
-        enc = _el(mark_rule, "encoding", attr="color", type="palette")
-        enc.set("field", f"[{src.ds_name}].[{_color_instance(src, sheet.color)}]")
-        for label, color in PALETTES[sheet.palette].items():
-            mapping = _el(enc, "map", to=color)
-            _el(mapping, "bucket").text = f'"{label}"'
     panes = _el(table, "panes")
     pane = _el(panes, "pane", {"selection-relaxation-option": "selection-relaxation-allow"})
     _el(_el(pane, "view"), "breakdown", value="auto")
@@ -676,7 +710,6 @@ def _sheet_xml(parent: ET.Element, sheet: Sheet, src: Source) -> None:
 
     _el(table, "rows").text = shelf(sheet.rows)
     _el(table, "cols").text = shelf(sheet.cols)
-    _el(ws, "simple-id", uuid="{" + str(uuid.uuid5(uuid.NAMESPACE_URL, sheet.name)).upper() + "}")
 
 
 def _zone(
@@ -736,20 +769,19 @@ def _dashboard_xml(
         ("y", "0"),
     ):
         root.set(key, value)
-    flow = _zone(root, ident, 0, 0, 100000, 100000, param="vert", type_v2="layout-flow")
-
     head_h, cap_h = 6000, 4000
     body_h = 100000 - head_h - cap_h
     row_h = body_h // len(grid)
     legend = layout.legend
-    title_w = 75000 if legend else 100000
-    head = _zone(flow, ident, 0, 0, 100000, head_h, param="horz", type_v2="layout-flow")
-    _zone(head, ident, 0, 0, title_w, head_h, type_v2="title")
+    title_w = 62000 if legend else 100000
+    # 루트(layout-basic)의 자식은 떠 있는 칸이라 x, y, w, h 가 그대로 지켜진다.
+    # 흐름 칸에 두면 Tableau 가 시트의 자연 너비로 줄 칸 너비를 다시 나눈다(2026.3 에서 확인).
+    _zone(root, ident, 0, 0, title_w, head_h, type_v2="title")
     if legend:
         sheet_name, color_col = legend
         src = sources[sheets[sheet_name].source]
         _zone(
-            head,
+            root,
             ident,
             title_w,
             0,
@@ -763,22 +795,31 @@ def _dashboard_xml(
             show_title="false",
             type_v2="color",
         )
-    text = _zone(flow, ident, 0, head_h, 100000, cap_h, type_v2="text")
+    text = _zone(root, ident, 0, head_h, 100000, cap_h, type_v2="text")
     run = _el(_el(text, "formatted-text"), "run")
     run.set("fontalignment", "0")
     run.set("fontsize", "11")
     run.text = caption
     y = head_h + cap_h
     for row in grid:
-        horz = _zone(flow, ident, 0, y, 100000, row_h, param="horz", type_v2="layout-flow")
         width = 100000 // len(row)
         for i, sheet_name in enumerate(row):
-            _zone(horz, ident, i * width, y, width, row_h, name=sheet_name)
+            _zone(root, ident, i * width, y, width, row_h, name=sheet_name)
         y += row_h
-    _el(board, "simple-id", uuid="{" + str(uuid.uuid5(uuid.NAMESPACE_URL, name)).upper() + "}")
 
 
-def build_workbook(manifest: dict[str, Any], directory: str = "data") -> str:
+def _cards(window: ET.Element) -> None:
+    """[쓰임] 숨긴 시트 창의 선반 배치 — 왼쪽(필터, 마크), 위쪽(열, 행, 제목)."""
+    cards = _el(window, "cards")
+    left = _el(_el(cards, "edge", name="left"), "strip", size="160")
+    for kind in ("pages", "filters", "marks"):
+        _el(left, "card", type=kind)
+    top = _el(cards, "edge", name="top")
+    for kind, size in (("columns", "2147483647"), ("rows", "2147483647"), ("title", "31")):
+        _el(_el(top, "strip", size=size), "card", type=kind)
+
+
+def build_workbook(manifest: dict[str, Any], directory: str = "data", active: int = 0) -> str:
     """[쓰임] 통합 문서 XML 글자를 돌려준다. ``directory`` 는 CSV 를 찾을 폴더(통합 문서 기준 상대
     경로)."""
     sources = {s.csv: s for s in SOURCES}
@@ -802,27 +843,26 @@ def build_workbook(manifest: dict[str, Any], directory: str = "data") -> str:
     for name in DASHBOARD_NAMES:
         _dashboard_xml(dashboards, name, captions[name], sources, sheets)
     windows = _el(root, "windows", {"source-height": "30"})
-    for index, name in enumerate(DASHBOARD_NAMES):
+    order = [DASHBOARD_NAMES[active], *(n for i, n in enumerate(DASHBOARD_NAMES) if i != active)]
+    for index, name in enumerate(order):
         window = _el(windows, "window", {"class": "dashboard"})
         if index == 0:
             window.set("maximized", "true")
         window.set("name", name)
-        _el(window, "viewpoints")
+        viewpoints = _el(window, "viewpoints")
+        for sheet_name in dict.fromkeys(n for row in LAYOUTS[name].grid for n in row):
+            viewpoint = _el(viewpoints, "viewpoint", name=sheet_name)
+            _el(viewpoint, "zoom", type="entire-view")
         _el(window, "active", id="-1")
-        _el(
-            window,
-            "simple-id",
-            uuid="{" + str(uuid.uuid5(uuid.NAMESPACE_URL, "w" + name)).upper() + "}",
-        )
+        device = _el(_el(window, "device-preview"), "device")
+        device.set("is-portrait", "true")
+        device.set("name", "Generic Phone")
+        device.set("type", "Phone")
     for sheet in SHEETS:
         window = _el(windows, "window", {"class": "worksheet"})
         window.set("hidden", "true")
         window.set("name", sheet.name)
-        _el(
-            window,
-            "simple-id",
-            uuid="{" + str(uuid.uuid5(uuid.NAMESPACE_URL, "w" + sheet.name)).upper() + "}",
-        )
+        _cards(window)
     ET.indent(root, space="  ")
     body = ET.tostring(root, encoding="unicode")
     return "<?xml version='1.0' encoding='utf-8' ?>\n\n" + body + "\n"

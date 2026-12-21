@@ -1,0 +1,2265 @@
+<?xml version='1.0' encoding='utf-8' ?>
+
+<workbook source-build="0.0.0 (0000.25.1024.2150)" source-platform="win" version="18.1" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <preferences>
+    <preference name="ui.encoding.shelf.height" value="24" />
+    <preference name="ui.shelf.height" value="26" />
+  </preferences>
+  <datasources>
+    <datasource caption="생존 편향 해마다" inline="true" name="federated.ed9b2b15e6aa46ca69ec4a502971" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="생존 편향 해마다" name="textscan.70315b110fbeeeb1f68dc5d4e05d">
+            <connection class="textscan" directory="data" filename="survivorship_yearly.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.70315b110fbeeeb1f68dc5d4e05d" name="survivorship_yearly.csv" table="[survivorship_yearly#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="integer" name="year" ordinal="0" />
+            <column datatype="integer" name="members_at_start" ordinal="1" />
+            <column datatype="integer" name="delisted_in_year" ordinal="2" />
+            <column datatype="integer" name="survivors" ordinal="3" />
+            <column datatype="integer" name="excluded_tiny_price" ordinal="4" />
+            <column datatype="real" name="mean_return_all" ordinal="5" />
+            <column datatype="real" name="mean_return_survivors" ordinal="6" />
+            <column datatype="real" name="median_return_all" ordinal="7" />
+            <column datatype="real" name="median_return_survivors" ordinal="8" />
+            <column datatype="real" name="survivorship_bias" ordinal="9" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>year</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[year]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>year</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>members_at_start</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[members_at_start]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>members_at_start</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>delisted_in_year</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[delisted_in_year]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>delisted_in_year</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>survivors</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[survivors]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>survivors</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>excluded_tiny_price</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[excluded_tiny_price]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>excluded_tiny_price</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>mean_return_all</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[mean_return_all]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>mean_return_all</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>mean_return_survivors</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[mean_return_survivors]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>mean_return_survivors</remote-alias>
+            <ordinal>6</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>median_return_all</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[median_return_all]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>median_return_all</remote-alias>
+            <ordinal>7</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>median_return_survivors</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[median_return_survivors]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>median_return_survivors</remote-alias>
+            <ordinal>8</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>survivorship_bias</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[survivorship_bias]</local-name>
+            <parent-name>[survivorship_yearly.csv]</parent-name>
+            <remote-alias>survivorship_bias</remote-alias>
+            <ordinal>9</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+      <column caption="연초 종목 수" datatype="integer" name="[members_at_start]" role="measure" type="quantitative" />
+      <column caption="상장폐지 수" datatype="integer" name="[delisted_in_year]" role="measure" type="quantitative" />
+      <column caption="생존 종목 수" datatype="integer" name="[survivors]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[excluded_tiny_price]" role="measure" type="quantitative" />
+      <column caption="전체 평균 수익률" datatype="real" default-format="p0.0%" name="[mean_return_all]" role="measure" type="quantitative" />
+      <column caption="생존 평균 수익률" datatype="real" default-format="p0.0%" name="[mean_return_survivors]" role="measure" type="quantitative" />
+      <column caption="전체 중앙 수익률" datatype="real" default-format="p0.0%" name="[median_return_all]" role="measure" type="quantitative" />
+      <column caption="생존 중앙 수익률" datatype="real" default-format="p0.0%" name="[median_return_survivors]" role="measure" type="quantitative" />
+      <column caption="생존 편향(Gold)" datatype="real" default-format="p0.0%" name="[survivorship_bias]" role="measure" type="quantitative" />
+      <column caption="생존 편향(%p)" datatype="real" default-format="p0.0%" name="[Calculation_7394093701379406]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="[mean_return_survivors] - [mean_return_all]" />
+      </column>
+    </datasource>
+    <datasource caption="수익률 전체 대 생존" inline="true" name="federated.22d380ed7dafa537f5222d16fc97" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="수익률 전체 대 생존" name="textscan.f097c361d21c883d9ce0a04ed5a9">
+            <connection class="textscan" directory="data" filename="survivorship_returns.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.f097c361d21c883d9ce0a04ed5a9" name="survivorship_returns.csv" table="[survivorship_returns#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="integer" name="year" ordinal="0" />
+            <column datatype="string" name="group" ordinal="1" />
+            <column datatype="real" name="mean_return" ordinal="2" />
+            <column datatype="real" name="median_return" ordinal="3" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[survivorship_returns.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>year</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[year]</local-name>
+            <parent-name>[survivorship_returns.csv]</parent-name>
+            <remote-alias>year</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>group</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[group]</local-name>
+            <parent-name>[survivorship_returns.csv]</parent-name>
+            <remote-alias>group</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>mean_return</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[mean_return]</local-name>
+            <parent-name>[survivorship_returns.csv]</parent-name>
+            <remote-alias>mean_return</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>median_return</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[median_return]</local-name>
+            <parent-name>[survivorship_returns.csv]</parent-name>
+            <remote-alias>median_return</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+      <column caption="종목 묶음" datatype="string" name="[group]" role="dimension" type="nominal" />
+      <column caption="평균 수익률" datatype="real" default-format="p0.0%" name="[mean_return]" role="measure" type="quantitative" />
+      <column caption="중앙 수익률" datatype="real" default-format="p0.0%" name="[median_return]" role="measure" type="quantitative" />
+      <column-instance column="[group]" derivation="None" name="[none:group:nk]" pivot="key" type="nominal" />
+      <style>
+        <style-rule element="mark">
+          <encoding attr="color" type="palette" field="[none:group:nk]">
+            <map to="#7f7f7f">
+              <bucket>"전체 종목"</bucket>
+            </map>
+            <map to="#1b6ca8">
+              <bucket>"생존 종목"</bucket>
+            </map>
+          </encoding>
+        </style-rule>
+      </style>
+    </datasource>
+    <datasource caption="변동성 평가 월별" inline="true" name="federated.2e5e2efae96d808e07d0f80be58a" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="변동성 평가 월별" name="textscan.1b278337c60ce591ea172022382d">
+            <connection class="textscan" directory="data" filename="vol_month.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.1b278337c60ce591ea172022382d" name="vol_month.csv" table="[vol_month#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="month" ordinal="0" />
+            <column datatype="string" name="model" ordinal="1" />
+            <column datatype="integer" name="n_rows" ordinal="2" />
+            <column datatype="real" name="sum_sq_err" ordinal="3" />
+            <column datatype="real" name="sum_abs_err" ordinal="4" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[vol_month.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>month</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[month]</local-name>
+            <parent-name>[vol_month.csv]</parent-name>
+            <remote-alias>month</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>model</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[model]</local-name>
+            <parent-name>[vol_month.csv]</parent-name>
+            <remote-alias>model</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>n_rows</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[n_rows]</local-name>
+            <parent-name>[vol_month.csv]</parent-name>
+            <remote-alias>n_rows</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_sq_err</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_sq_err]</local-name>
+            <parent-name>[vol_month.csv]</parent-name>
+            <remote-alias>sum_sq_err</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_abs_err</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_abs_err]</local-name>
+            <parent-name>[vol_month.csv]</parent-name>
+            <remote-alias>sum_abs_err</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="월" datatype="string" name="[month]" role="dimension" type="nominal" />
+      <column caption="모델" datatype="string" name="[model]" role="dimension" type="nominal" />
+      <column datatype="integer" name="[n_rows]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_sq_err]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_abs_err]" role="measure" type="quantitative" />
+      <column caption="RMSE" datatype="real" default-format="n0.000" name="[Calculation_9543811794063202]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SQRT(SUM([sum_sq_err]) / SUM([n_rows]))" />
+      </column>
+      <column caption="MAE" datatype="real" default-format="n0.000" name="[Calculation_4686140598587464]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_abs_err]) / SUM([n_rows])" />
+      </column>
+      <column-instance column="[model]" derivation="None" name="[none:model:nk]" pivot="key" type="nominal" />
+      <style>
+        <style-rule element="mark">
+          <encoding attr="color" type="palette" field="[none:model:nk]">
+            <map to="#1b6ca8">
+              <bucket>"모델"</bucket>
+            </map>
+            <map to="#e08a1e">
+              <bucket>"EWMA"</bucket>
+            </map>
+            <map to="#7f7f7f">
+              <bucket>"직전 20일"</bucket>
+            </map>
+          </encoding>
+        </style-rule>
+      </style>
+    </datasource>
+    <datasource caption="변동성 평가 분위별" inline="true" name="federated.b503b2bc72a68c79d9cdb62cd689" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="변동성 평가 분위별" name="textscan.583b6773bba6cba6fa58130298f6">
+            <connection class="textscan" directory="data" filename="vol_bucket.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.583b6773bba6cba6fa58130298f6" name="vol_bucket.csv" table="[vol_bucket#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="bucket" ordinal="0" />
+            <column datatype="string" name="model" ordinal="1" />
+            <column datatype="integer" name="n_rows" ordinal="2" />
+            <column datatype="real" name="sum_sq_err" ordinal="3" />
+            <column datatype="real" name="sum_abs_err" ordinal="4" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[vol_bucket.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>bucket</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[bucket]</local-name>
+            <parent-name>[vol_bucket.csv]</parent-name>
+            <remote-alias>bucket</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>model</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[model]</local-name>
+            <parent-name>[vol_bucket.csv]</parent-name>
+            <remote-alias>model</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>n_rows</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[n_rows]</local-name>
+            <parent-name>[vol_bucket.csv]</parent-name>
+            <remote-alias>n_rows</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_sq_err</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_sq_err]</local-name>
+            <parent-name>[vol_bucket.csv]</parent-name>
+            <remote-alias>sum_sq_err</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_abs_err</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_abs_err]</local-name>
+            <parent-name>[vol_bucket.csv]</parent-name>
+            <remote-alias>sum_abs_err</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="실현 변동성 분위" datatype="string" name="[bucket]" role="dimension" type="nominal" />
+      <column caption="모델" datatype="string" name="[model]" role="dimension" type="nominal" />
+      <column datatype="integer" name="[n_rows]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_sq_err]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_abs_err]" role="measure" type="quantitative" />
+      <column caption="RMSE" datatype="real" default-format="n0.000" name="[Calculation_9543811794063202]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SQRT(SUM([sum_sq_err]) / SUM([n_rows]))" />
+      </column>
+      <column caption="MAE" datatype="real" default-format="n0.000" name="[Calculation_4686140598587464]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([sum_abs_err]) / SUM([n_rows])" />
+      </column>
+      <column-instance column="[model]" derivation="None" name="[none:model:nk]" pivot="key" type="nominal" />
+      <style>
+        <style-rule element="mark">
+          <encoding attr="color" type="palette" field="[none:model:nk]">
+            <map to="#1b6ca8">
+              <bucket>"모델"</bucket>
+            </map>
+            <map to="#e08a1e">
+              <bucket>"EWMA"</bucket>
+            </map>
+            <map to="#7f7f7f">
+              <bucket>"직전 20일"</bucket>
+            </map>
+          </encoding>
+        </style-rule>
+      </style>
+    </datasource>
+    <datasource caption="RMSE 개선율 월별" inline="true" name="federated.7a8b32c9150fc171052f2a6a5d92" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="RMSE 개선율 월별" name="textscan.03d9acb544e7f1962ef927c89c6b">
+            <connection class="textscan" directory="data" filename="vol_gain_month.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.03d9acb544e7f1962ef927c89c6b" name="vol_gain_month.csv" table="[vol_gain_month#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="month" ordinal="0" />
+            <column datatype="string" name="baseline" ordinal="1" />
+            <column datatype="integer" name="n_rows" ordinal="2" />
+            <column datatype="real" name="sum_sq_err_model" ordinal="3" />
+            <column datatype="real" name="sum_sq_err_base" ordinal="4" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[vol_gain_month.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>month</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[month]</local-name>
+            <parent-name>[vol_gain_month.csv]</parent-name>
+            <remote-alias>month</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>baseline</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[baseline]</local-name>
+            <parent-name>[vol_gain_month.csv]</parent-name>
+            <remote-alias>baseline</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>n_rows</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[n_rows]</local-name>
+            <parent-name>[vol_gain_month.csv]</parent-name>
+            <remote-alias>n_rows</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_sq_err_model</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_sq_err_model]</local-name>
+            <parent-name>[vol_gain_month.csv]</parent-name>
+            <remote-alias>sum_sq_err_model</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_sq_err_base</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_sq_err_base]</local-name>
+            <parent-name>[vol_gain_month.csv]</parent-name>
+            <remote-alias>sum_sq_err_base</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="월" datatype="string" name="[month]" role="dimension" type="nominal" />
+      <column caption="기준 모델" datatype="string" name="[baseline]" role="dimension" type="nominal" />
+      <column datatype="integer" name="[n_rows]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_sq_err_model]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_sq_err_base]" role="measure" type="quantitative" />
+      <column caption="RMSE 개선율" datatype="real" default-format="p0.0%" name="[Calculation_1788820705182944]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="1 - SQRT(SUM([sum_sq_err_model]) / SUM([sum_sq_err_base]))" />
+      </column>
+      <column-instance column="[baseline]" derivation="None" name="[none:baseline:nk]" pivot="key" type="nominal" />
+      <style>
+        <style-rule element="mark">
+          <encoding attr="color" type="palette" field="[none:baseline:nk]">
+            <map to="#e08a1e">
+              <bucket>"EWMA"</bucket>
+            </map>
+            <map to="#7f7f7f">
+              <bucket>"직전 20일"</bucket>
+            </map>
+          </encoding>
+        </style-rule>
+      </style>
+    </datasource>
+    <datasource caption="RMSE 개선율 분위별" inline="true" name="federated.b5461a022d6cdf1ab9ef5cfeaa23" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="RMSE 개선율 분위별" name="textscan.5f6b5043101d70b215c309ecd8b0">
+            <connection class="textscan" directory="data" filename="vol_gain_bucket.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.5f6b5043101d70b215c309ecd8b0" name="vol_gain_bucket.csv" table="[vol_gain_bucket#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="bucket" ordinal="0" />
+            <column datatype="string" name="baseline" ordinal="1" />
+            <column datatype="integer" name="n_rows" ordinal="2" />
+            <column datatype="real" name="sum_sq_err_model" ordinal="3" />
+            <column datatype="real" name="sum_sq_err_base" ordinal="4" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[vol_gain_bucket.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>bucket</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[bucket]</local-name>
+            <parent-name>[vol_gain_bucket.csv]</parent-name>
+            <remote-alias>bucket</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>baseline</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[baseline]</local-name>
+            <parent-name>[vol_gain_bucket.csv]</parent-name>
+            <remote-alias>baseline</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>n_rows</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[n_rows]</local-name>
+            <parent-name>[vol_gain_bucket.csv]</parent-name>
+            <remote-alias>n_rows</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_sq_err_model</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_sq_err_model]</local-name>
+            <parent-name>[vol_gain_bucket.csv]</parent-name>
+            <remote-alias>sum_sq_err_model</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>sum_sq_err_base</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[sum_sq_err_base]</local-name>
+            <parent-name>[vol_gain_bucket.csv]</parent-name>
+            <remote-alias>sum_sq_err_base</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="실현 변동성 분위" datatype="string" name="[bucket]" role="dimension" type="nominal" />
+      <column caption="기준 모델" datatype="string" name="[baseline]" role="dimension" type="nominal" />
+      <column datatype="integer" name="[n_rows]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_sq_err_model]" role="measure" type="quantitative" />
+      <column datatype="real" name="[sum_sq_err_base]" role="measure" type="quantitative" />
+      <column caption="RMSE 개선율" datatype="real" default-format="p0.0%" name="[Calculation_1788820705182944]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="1 - SQRT(SUM([sum_sq_err_model]) / SUM([sum_sq_err_base]))" />
+      </column>
+      <column-instance column="[baseline]" derivation="None" name="[none:baseline:nk]" pivot="key" type="nominal" />
+      <style>
+        <style-rule element="mark">
+          <encoding attr="color" type="palette" field="[none:baseline:nk]">
+            <map to="#e08a1e">
+              <bucket>"EWMA"</bucket>
+            </map>
+            <map to="#7f7f7f">
+              <bucket>"직전 20일"</bucket>
+            </map>
+          </encoding>
+        </style-rule>
+      </style>
+    </datasource>
+    <datasource caption="작업 실행 기록" inline="true" name="federated.9294bea660224bf6ece682ee6d2b" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="작업 실행 기록" name="textscan.e3fc0de0ae10177e8e9b7dde5356">
+            <connection class="textscan" directory="data" filename="job_runs.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.e3fc0de0ae10177e8e9b7dde5356" name="job_runs.csv" table="[job_runs#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="job" ordinal="0" />
+            <column datatype="integer" name="runs" ordinal="1" />
+            <column datatype="integer" name="succeeded" ordinal="2" />
+            <column datatype="integer" name="failed" ordinal="3" />
+            <column datatype="integer" name="running" ordinal="4" />
+            <column datatype="real" name="succeeded_seconds" ordinal="5" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>job</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[job]</local-name>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias>job</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>runs</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[runs]</local-name>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias>runs</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>succeeded</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[succeeded]</local-name>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias>succeeded</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>failed</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[failed]</local-name>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias>failed</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>running</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[running]</local-name>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias>running</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>succeeded_seconds</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[succeeded_seconds]</local-name>
+            <parent-name>[job_runs.csv]</parent-name>
+            <remote-alias>succeeded_seconds</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="작업" datatype="string" name="[job]" role="dimension" type="nominal" />
+      <column caption="실행 수" datatype="integer" name="[runs]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[succeeded]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[failed]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[running]" role="measure" type="quantitative" />
+      <column datatype="real" name="[succeeded_seconds]" role="measure" type="quantitative" />
+      <column caption="성공률" datatype="real" default-format="p0.0%" name="[Calculation_6708660067753025]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([succeeded]) / (SUM([succeeded]) + SUM([failed]))" />
+      </column>
+      <column caption="평균 걸린 시간(초)" datatype="real" default-format="n#,##0.0" name="[Calculation_6105473577897756]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([succeeded_seconds]) / SUM([succeeded])" />
+      </column>
+    </datasource>
+    <datasource caption="분봉 일봉 대사 결과" inline="true" name="federated.c5c5061293f06b689705356e2716" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="분봉 일봉 대사 결과" name="textscan.971bf33aaaf746a1fcbb53705669">
+            <connection class="textscan" directory="data" filename="recon_result.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.971bf33aaaf746a1fcbb53705669" name="recon_result.csv" table="[recon_result#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="month" ordinal="0" />
+            <column datatype="string" name="result" ordinal="1" />
+            <column datatype="string" name="result_label" ordinal="2" />
+            <column datatype="integer" name="n_days" ordinal="3" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[recon_result.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>month</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[month]</local-name>
+            <parent-name>[recon_result.csv]</parent-name>
+            <remote-alias>month</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>result</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[result]</local-name>
+            <parent-name>[recon_result.csv]</parent-name>
+            <remote-alias>result</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>result_label</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[result_label]</local-name>
+            <parent-name>[recon_result.csv]</parent-name>
+            <remote-alias>result_label</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <scale>1</scale>
+            <width>1073741823</width>
+            <contains-null>true</contains-null>
+            <collation flag="0" name="LEN_RUS" />
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>n_days</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[n_days]</local-name>
+            <parent-name>[recon_result.csv]</parent-name>
+            <remote-alias>n_days</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="월" datatype="string" name="[month]" role="dimension" type="nominal" />
+      <column datatype="string" name="[result]" role="dimension" type="nominal" />
+      <column caption="대사 결과" datatype="string" name="[result_label]" role="dimension" type="nominal" />
+      <column caption="종목별 날 수" datatype="integer" default-format="n#,##0" name="[n_days]" role="measure" type="quantitative" />
+    </datasource>
+    <datasource caption="두 출처 종가 대조" inline="true" name="federated.601850a68bc1297676da0c9d4ddb" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="두 출처 종가 대조" name="textscan.8a7c5b6dc8ffc1d545a01fd59e4f">
+            <connection class="textscan" directory="data" filename="source_check.csv" password="" server="" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.8a7c5b6dc8ffc1d545a01fd59e4f" name="source_check.csv" table="[source_check#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="integer" name="year" ordinal="0" />
+            <column datatype="integer" name="n_days" ordinal="1" />
+            <column datatype="integer" name="matched" ordinal="2" />
+            <column datatype="integer" name="volume_matched" ordinal="3" />
+            <column datatype="integer" name="close_rounded" ordinal="4" />
+            <column datatype="integer" name="volume_rounded" ordinal="5" />
+          </columns>
+        </relation>
+        <metadata-records>
+          <metadata-record class="capability">
+            <remote-name />
+            <remote-type>0</remote-type>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias />
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype="string" name="character-set">"UTF-8"</attribute>
+              <attribute datatype="string" name="collation">"en_US"</attribute>
+              <attribute datatype="string" name="field-delimiter">","</attribute>
+              <attribute datatype="string" name="header-row">"true"</attribute>
+              <attribute datatype="string" name="locale">"en_US"</attribute>
+              <attribute datatype="string" name="single-char">""</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>year</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[year]</local-name>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias>year</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>n_days</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[n_days]</local-name>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias>n_days</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>matched</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[matched]</local-name>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias>matched</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>volume_matched</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[volume_matched]</local-name>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias>volume_matched</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>close_rounded</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[close_rounded]</local-name>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias>close_rounded</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class="column">
+            <remote-name>volume_rounded</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[volume_rounded]</local-name>
+            <parent-name>[source_check.csv]</parent-name>
+            <remote-alias>volume_rounded</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled="yes" />
+      <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+      <column caption="비교한 날" datatype="integer" name="[n_days]" role="measure" type="quantitative" />
+      <column caption="종가가 같은 날" datatype="integer" name="[matched]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[volume_matched]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[close_rounded]" role="measure" type="quantitative" />
+      <column datatype="integer" name="[volume_rounded]" role="measure" type="quantitative" />
+      <column caption="종가 일치율" datatype="real" default-format="p0%" name="[Calculation_7987884146396106]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([matched]) / SUM([n_days])" />
+      </column>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="생존_평균수익률">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">평균 수익률, 전체 종목 대 생존 종목</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="수익률 전체 대 생존" name="federated.22d380ed7dafa537f5222d16fc97" />
+          </datasources>
+          <datasource-dependencies datasource="federated.22d380ed7dafa537f5222d16fc97">
+            <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+            <column caption="평균 수익률" datatype="real" default-format="p0.0%" name="[mean_return]" role="measure" type="quantitative" />
+            <column caption="종목 묶음" datatype="string" name="[group]" role="dimension" type="nominal" />
+            <column-instance column="[year]" derivation="None" name="[none:year:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[mean_return]" derivation="Sum" name="[sum:mean_return:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[group]" derivation="None" name="[none:group:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+            <encodings>
+              <color column="[federated.22d380ed7dafa537f5222d16fc97].[none:group:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="false" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.22d380ed7dafa537f5222d16fc97].[sum:mean_return:qk]</rows>
+        <cols>[federated.22d380ed7dafa537f5222d16fc97].[none:year:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="생존_중앙수익률">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">중앙 수익률, 전체 종목 대 생존 종목</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="수익률 전체 대 생존" name="federated.22d380ed7dafa537f5222d16fc97" />
+          </datasources>
+          <datasource-dependencies datasource="federated.22d380ed7dafa537f5222d16fc97">
+            <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+            <column caption="중앙 수익률" datatype="real" default-format="p0.0%" name="[median_return]" role="measure" type="quantitative" />
+            <column caption="종목 묶음" datatype="string" name="[group]" role="dimension" type="nominal" />
+            <column-instance column="[year]" derivation="None" name="[none:year:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[median_return]" derivation="Sum" name="[sum:median_return:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[group]" derivation="None" name="[none:group:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+            <encodings>
+              <color column="[federated.22d380ed7dafa537f5222d16fc97].[none:group:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="false" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.22d380ed7dafa537f5222d16fc97].[sum:median_return:qk]</rows>
+        <cols>[federated.22d380ed7dafa537f5222d16fc97].[none:year:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="생존_편향">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">생존 편향(생존 평균 − 전체 평균, %p)</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="생존 편향 해마다" name="federated.ed9b2b15e6aa46ca69ec4a502971" />
+          </datasources>
+          <datasource-dependencies datasource="federated.ed9b2b15e6aa46ca69ec4a502971">
+            <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+            <column caption="생존 편향(%p)" datatype="real" default-format="p0.0%" name="[Calculation_7394093701379406]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="[mean_return_survivors] - [mean_return_all]" />
+            </column>
+            <column-instance column="[year]" derivation="None" name="[none:year:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calculation_7394093701379406]" derivation="Sum" name="[sum:Calculation_7394093701379406:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.ed9b2b15e6aa46ca69ec4a502971].[sum:Calculation_7394093701379406:qk]</rows>
+        <cols>[federated.ed9b2b15e6aa46ca69ec4a502971].[none:year:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="생존_상장폐지">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">그 해 상장폐지 종목 수</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="생존 편향 해마다" name="federated.ed9b2b15e6aa46ca69ec4a502971" />
+          </datasources>
+          <datasource-dependencies datasource="federated.ed9b2b15e6aa46ca69ec4a502971">
+            <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+            <column caption="상장폐지 수" datatype="integer" name="[delisted_in_year]" role="measure" type="quantitative" />
+            <column-instance column="[year]" derivation="None" name="[none:year:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[delisted_in_year]" derivation="Sum" name="[sum:delisted_in_year:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.ed9b2b15e6aa46ca69ec4a502971].[sum:delisted_in_year:qk]</rows>
+        <cols>[federated.ed9b2b15e6aa46ca69ec4a502971].[none:year:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="변동성_RMSE_월별">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">RMSE, 월별 (낮을수록 좋음)</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="변동성 평가 월별" name="federated.2e5e2efae96d808e07d0f80be58a" />
+          </datasources>
+          <datasource-dependencies datasource="federated.2e5e2efae96d808e07d0f80be58a">
+            <column caption="월" datatype="string" name="[month]" role="dimension" type="nominal" />
+            <column caption="RMSE" datatype="real" default-format="n0.000" name="[Calculation_9543811794063202]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SQRT(SUM([sum_sq_err]) / SUM([n_rows]))" />
+            </column>
+            <column caption="모델" datatype="string" name="[model]" role="dimension" type="nominal" />
+            <column-instance column="[month]" derivation="None" name="[none:month:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_9543811794063202]" derivation="User" name="[usr:Calculation_9543811794063202:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[model]" derivation="None" name="[none:model:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+            <encodings>
+              <color column="[federated.2e5e2efae96d808e07d0f80be58a].[none:model:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="false" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.2e5e2efae96d808e07d0f80be58a].[usr:Calculation_9543811794063202:qk]</rows>
+        <cols>[federated.2e5e2efae96d808e07d0f80be58a].[none:month:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="변동성_MAE_월별">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">MAE, 월별 (낮을수록 좋음)</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="변동성 평가 월별" name="federated.2e5e2efae96d808e07d0f80be58a" />
+          </datasources>
+          <datasource-dependencies datasource="federated.2e5e2efae96d808e07d0f80be58a">
+            <column caption="월" datatype="string" name="[month]" role="dimension" type="nominal" />
+            <column caption="MAE" datatype="real" default-format="n0.000" name="[Calculation_4686140598587464]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_abs_err]) / SUM([n_rows])" />
+            </column>
+            <column caption="모델" datatype="string" name="[model]" role="dimension" type="nominal" />
+            <column-instance column="[month]" derivation="None" name="[none:month:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_4686140598587464]" derivation="User" name="[usr:Calculation_4686140598587464:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[model]" derivation="None" name="[none:model:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+            <encodings>
+              <color column="[federated.2e5e2efae96d808e07d0f80be58a].[none:model:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="false" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.2e5e2efae96d808e07d0f80be58a].[usr:Calculation_4686140598587464:qk]</rows>
+        <cols>[federated.2e5e2efae96d808e07d0f80be58a].[none:month:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="변동성_개선율_월별">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">RMSE 개선율, 월별 (기준 모델 대비)</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="RMSE 개선율 월별" name="federated.7a8b32c9150fc171052f2a6a5d92" />
+          </datasources>
+          <datasource-dependencies datasource="federated.7a8b32c9150fc171052f2a6a5d92">
+            <column caption="월" datatype="string" name="[month]" role="dimension" type="nominal" />
+            <column caption="RMSE 개선율" datatype="real" default-format="p0.0%" name="[Calculation_1788820705182944]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="1 - SQRT(SUM([sum_sq_err_model]) / SUM([sum_sq_err_base]))" />
+            </column>
+            <column caption="기준 모델" datatype="string" name="[baseline]" role="dimension" type="nominal" />
+            <column-instance column="[month]" derivation="None" name="[none:month:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_1788820705182944]" derivation="User" name="[usr:Calculation_1788820705182944:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[baseline]" derivation="None" name="[none:baseline:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+            <encodings>
+              <color column="[federated.7a8b32c9150fc171052f2a6a5d92].[none:baseline:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="false" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.7a8b32c9150fc171052f2a6a5d92].[usr:Calculation_1788820705182944:qk]</rows>
+        <cols>[federated.7a8b32c9150fc171052f2a6a5d92].[none:month:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="변동성_개선율_분위별">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">RMSE 개선율, 실현 변동성 분위별</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="RMSE 개선율 분위별" name="federated.b5461a022d6cdf1ab9ef5cfeaa23" />
+          </datasources>
+          <datasource-dependencies datasource="federated.b5461a022d6cdf1ab9ef5cfeaa23">
+            <column caption="실현 변동성 분위" datatype="string" name="[bucket]" role="dimension" type="nominal" />
+            <column caption="기준 모델" datatype="string" name="[baseline]" role="dimension" type="nominal" />
+            <column caption="RMSE 개선율" datatype="real" default-format="p0.0%" name="[Calculation_1788820705182944]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="1 - SQRT(SUM([sum_sq_err_model]) / SUM([sum_sq_err_base]))" />
+            </column>
+            <column-instance column="[bucket]" derivation="None" name="[none:bucket:nk]" pivot="key" type="nominal" />
+            <column-instance column="[baseline]" derivation="None" name="[none:baseline:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_1788820705182944]" derivation="User" name="[usr:Calculation_1788820705182944:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="label">
+            <format attr="display" field="[federated.b5461a022d6cdf1ab9ef5cfeaa23].[none:baseline:nk]" value="false" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.b5461a022d6cdf1ab9ef5cfeaa23].[none:baseline:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.b5461a022d6cdf1ab9ef5cfeaa23].[usr:Calculation_1788820705182944:qk]</rows>
+        <cols>([federated.b5461a022d6cdf1ab9ef5cfeaa23].[none:bucket:nk] * [federated.b5461a022d6cdf1ab9ef5cfeaa23].[none:baseline:nk])</cols>
+      </table>
+    </worksheet>
+    <worksheet name="변동성_RMSE_분위별">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">RMSE, 실현 변동성 분위별</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="변동성 평가 분위별" name="federated.b503b2bc72a68c79d9cdb62cd689" />
+          </datasources>
+          <datasource-dependencies datasource="federated.b503b2bc72a68c79d9cdb62cd689">
+            <column caption="실현 변동성 분위" datatype="string" name="[bucket]" role="dimension" type="nominal" />
+            <column caption="모델" datatype="string" name="[model]" role="dimension" type="nominal" />
+            <column caption="RMSE" datatype="real" default-format="n0.000" name="[Calculation_9543811794063202]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SQRT(SUM([sum_sq_err]) / SUM([n_rows]))" />
+            </column>
+            <column-instance column="[bucket]" derivation="None" name="[none:bucket:nk]" pivot="key" type="nominal" />
+            <column-instance column="[model]" derivation="None" name="[none:model:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_9543811794063202]" derivation="User" name="[usr:Calculation_9543811794063202:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="label">
+            <format attr="display" field="[federated.b503b2bc72a68c79d9cdb62cd689].[none:model:nk]" value="false" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.b503b2bc72a68c79d9cdb62cd689].[none:model:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.b503b2bc72a68c79d9cdb62cd689].[usr:Calculation_9543811794063202:qk]</rows>
+        <cols>([federated.b503b2bc72a68c79d9cdb62cd689].[none:bucket:nk] * [federated.b503b2bc72a68c79d9cdb62cd689].[none:model:nk])</cols>
+      </table>
+    </worksheet>
+    <worksheet name="변동성_MAE_분위별">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">MAE, 실현 변동성 분위별</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="변동성 평가 분위별" name="federated.b503b2bc72a68c79d9cdb62cd689" />
+          </datasources>
+          <datasource-dependencies datasource="federated.b503b2bc72a68c79d9cdb62cd689">
+            <column caption="실현 변동성 분위" datatype="string" name="[bucket]" role="dimension" type="nominal" />
+            <column caption="모델" datatype="string" name="[model]" role="dimension" type="nominal" />
+            <column caption="MAE" datatype="real" default-format="n0.000" name="[Calculation_4686140598587464]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([sum_abs_err]) / SUM([n_rows])" />
+            </column>
+            <column-instance column="[bucket]" derivation="None" name="[none:bucket:nk]" pivot="key" type="nominal" />
+            <column-instance column="[model]" derivation="None" name="[none:model:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_4686140598587464]" derivation="User" name="[usr:Calculation_4686140598587464:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="label">
+            <format attr="display" field="[federated.b503b2bc72a68c79d9cdb62cd689].[none:model:nk]" value="false" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings>
+              <color column="[federated.b503b2bc72a68c79d9cdb62cd689].[none:model:nk]" />
+            </encodings>
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.b503b2bc72a68c79d9cdb62cd689].[usr:Calculation_4686140598587464:qk]</rows>
+        <cols>([federated.b503b2bc72a68c79d9cdb62cd689].[none:bucket:nk] * [federated.b503b2bc72a68c79d9cdb62cd689].[none:model:nk])</cols>
+      </table>
+    </worksheet>
+    <worksheet name="품질_작업_성공률">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">작업별 성공률 (성공 / 성공 + 실패)</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="작업 실행 기록" name="federated.9294bea660224bf6ece682ee6d2b" />
+          </datasources>
+          <datasource-dependencies datasource="federated.9294bea660224bf6ece682ee6d2b">
+            <column caption="성공률" datatype="real" default-format="p0.0%" name="[Calculation_6708660067753025]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([succeeded]) / (SUM([succeeded]) + SUM([failed]))" />
+            </column>
+            <column caption="작업" datatype="string" name="[job]" role="dimension" type="nominal" />
+            <column-instance column="[Calculation_6708660067753025]" derivation="User" name="[usr:Calculation_6708660067753025:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[job]" derivation="None" name="[none:job:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.9294bea660224bf6ece682ee6d2b].[none:job:nk]</rows>
+        <cols>[federated.9294bea660224bf6ece682ee6d2b].[usr:Calculation_6708660067753025:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="품질_작업_시간">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">작업별 평균 걸린 시간(초), 성공한 실행</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="작업 실행 기록" name="federated.9294bea660224bf6ece682ee6d2b" />
+          </datasources>
+          <datasource-dependencies datasource="federated.9294bea660224bf6ece682ee6d2b">
+            <column caption="평균 걸린 시간(초)" datatype="real" default-format="n#,##0.0" name="[Calculation_6105473577897756]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([succeeded_seconds]) / SUM([succeeded])" />
+            </column>
+            <column caption="작업" datatype="string" name="[job]" role="dimension" type="nominal" />
+            <column-instance column="[Calculation_6105473577897756]" derivation="User" name="[usr:Calculation_6105473577897756:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[job]" derivation="None" name="[none:job:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.9294bea660224bf6ece682ee6d2b].[none:job:nk]</rows>
+        <cols>[federated.9294bea660224bf6ece682ee6d2b].[usr:Calculation_6105473577897756:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="품질_대사_결과">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">분봉 ↔ 일봉 대사 결과 분포 (종목별 날)</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="분봉 일봉 대사 결과" name="federated.c5c5061293f06b689705356e2716" />
+          </datasources>
+          <datasource-dependencies datasource="federated.c5c5061293f06b689705356e2716">
+            <column caption="종목별 날 수" datatype="integer" default-format="n#,##0" name="[n_days]" role="measure" type="quantitative" />
+            <column caption="대사 결과" datatype="string" name="[result_label]" role="dimension" type="nominal" />
+            <column-instance column="[n_days]" derivation="Sum" name="[sum:n_days:qk]" pivot="key" type="quantitative" />
+            <column-instance column="[result_label]" derivation="None" name="[none:result_label:nk]" pivot="key" type="nominal" />
+          </datasource-dependencies>
+          <sort class="computed" column="[federated.c5c5061293f06b689705356e2716].[none:result_label:nk]" direction="DESC" using="[federated.c5c5061293f06b689705356e2716].[sum:n_days:qk]" />
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.c5c5061293f06b689705356e2716].[none:result_label:nk]</rows>
+        <cols>[federated.c5c5061293f06b689705356e2716].[sum:n_days:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="품질_종가_일치율">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="11">두 출처 종가 일치율, 연도별</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="두 출처 종가 대조" name="federated.601850a68bc1297676da0c9d4ddb" />
+          </datasources>
+          <datasource-dependencies datasource="federated.601850a68bc1297676da0c9d4ddb">
+            <column caption="연도" datatype="integer" name="[year]" role="dimension" type="ordinal" />
+            <column caption="종가 일치율" datatype="real" default-format="p0%" name="[Calculation_7987884146396106]" role="measure" type="quantitative">
+              <calculation class="tableau" formula="SUM([matched]) / SUM([n_days])" />
+            </column>
+            <column-instance column="[year]" derivation="None" name="[none:year:ok]" pivot="key" type="ordinal" />
+            <column-instance column="[Calculation_7987884146396106]" derivation="User" name="[usr:Calculation_7987884146396106:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="worksheet">
+            <format attr="display-field-labels" scope="cols" value="false" />
+            <format attr="display-field-labels" scope="rows" value="false" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+            <style>
+              <style-rule element="mark">
+                <format attr="mark-labels-show" value="true" />
+                <format attr="mark-labels-cull" value="true" />
+              </style-rule>
+            </style>
+          </pane>
+        </panes>
+        <rows>[federated.601850a68bc1297676da0c9d4ddb].[usr:Calculation_7987884146396106:qk]</rows>
+        <cols>[federated.601850a68bc1297676da0c9d4ddb].[none:year:ok]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="생존 편향 분석">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="16" fontalignment="0">생존 편향 분석</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="수익률 전체 대 생존" name="federated.22d380ed7dafa537f5222d16fc97" />
+        <datasource caption="생존 편향 해마다" name="federated.ed9b2b15e6aa46ca69ec4a502971" />
+      </datasources>
+      <zones>
+        <zone h="100000" id="2" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="6000" id="2" type-v2="title" w="62000" x="0" y="0" />
+          <zone h="6000" id="3" friendly-name="Color Legend" leg-item-layout="horz" name="생존_평균수익률" pane-specification-id="0" param="[federated.22d380ed7dafa537f5222d16fc97].[none:group:nk]" show-title="false" type-v2="color" w="38000" x="62000" y="0" />
+          <zone h="4000" id="4" type-v2="text" w="100000" x="0" y="6000">
+            <formatted-text>
+              <run fontalignment="0" fontsize="11">유가증권시장 보통주 2008 ~ 2025년, 상장폐지 종목 포함. 생존 편향 = 생존 종목 평균 − 전체 종목 평균, 연도별 집계</run>
+            </formatted-text>
+          </zone>
+          <zone h="45000" id="5" name="생존_평균수익률" w="50000" x="0" y="10000" />
+          <zone h="45000" id="6" name="생존_중앙수익률" w="50000" x="50000" y="10000" />
+          <zone h="45000" id="7" name="생존_편향" w="50000" x="0" y="55000" />
+          <zone h="45000" id="8" name="생존_상장폐지" w="50000" x="50000" y="55000" />
+        </zone>
+      </zones>
+    </dashboard>
+    <dashboard name="변동성 예측 평가">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="16" fontalignment="0">변동성 예측 평가</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="변동성 평가 월별" name="federated.2e5e2efae96d808e07d0f80be58a" />
+        <datasource caption="RMSE 개선율 월별" name="federated.7a8b32c9150fc171052f2a6a5d92" />
+        <datasource caption="RMSE 개선율 분위별" name="federated.b5461a022d6cdf1ab9ef5cfeaa23" />
+        <datasource caption="변동성 평가 분위별" name="federated.b503b2bc72a68c79d9cdb62cd689" />
+      </datasources>
+      <zones>
+        <zone h="100000" id="2" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="6000" id="2" type-v2="title" w="62000" x="0" y="0" />
+          <zone h="6000" id="3" friendly-name="Color Legend" leg-item-layout="horz" name="변동성_RMSE_월별" pane-specification-id="0" param="[federated.2e5e2efae96d808e07d0f80be58a].[none:model:nk]" show-title="false" type-v2="color" w="38000" x="62000" y="0" />
+          <zone h="4000" id="4" type-v2="text" w="100000" x="0" y="6000">
+            <formatted-text>
+              <run fontalignment="0" fontsize="11">시험 구간 2023-10-23 ~ 2026-07-31, 514,364 줄. RMSE 모델 0.2338, EWMA 0.2549, 직전 20일 0.2763. 분위는 실현 변동성 5 등분</run>
+            </formatted-text>
+          </zone>
+          <zone h="30000" id="5" name="변동성_RMSE_월별" w="50000" x="0" y="10000" />
+          <zone h="30000" id="6" name="변동성_MAE_월별" w="50000" x="50000" y="10000" />
+          <zone h="30000" id="7" name="변동성_개선율_월별" w="50000" x="0" y="40000" />
+          <zone h="30000" id="8" name="변동성_개선율_분위별" w="50000" x="50000" y="40000" />
+          <zone h="30000" id="9" name="변동성_RMSE_분위별" w="50000" x="0" y="70000" />
+          <zone h="30000" id="10" name="변동성_MAE_분위별" w="50000" x="50000" y="70000" />
+        </zone>
+      </zones>
+    </dashboard>
+    <dashboard name="데이터 품질">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontsize="16" fontalignment="0">데이터 품질</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <size maxheight="800" maxwidth="1200" minheight="800" minwidth="1200" sizing-mode="fixed" />
+      <datasources>
+        <datasource caption="작업 실행 기록" name="federated.9294bea660224bf6ece682ee6d2b" />
+        <datasource caption="분봉 일봉 대사 결과" name="federated.c5c5061293f06b689705356e2716" />
+        <datasource caption="두 출처 종가 대조" name="federated.601850a68bc1297676da0c9d4ddb" />
+      </datasources>
+      <zones>
+        <zone h="100000" id="2" type-v2="layout-basic" w="100000" x="0" y="0">
+          <zone h="6000" id="2" type-v2="title" w="100000" x="0" y="0" />
+          <zone h="4000" id="3" type-v2="text" w="100000" x="0" y="6000">
+            <formatted-text>
+              <run fontalignment="0" fontsize="11">실행 기록 26 건, 대사 753 종목별 날, 두 출처 종가 비교 5,724 종목별 날. 모두 집계 값</run>
+            </formatted-text>
+          </zone>
+          <zone h="45000" id="4" name="품질_작업_성공률" w="50000" x="0" y="10000" />
+          <zone h="45000" id="5" name="품질_작업_시간" w="50000" x="50000" y="10000" />
+          <zone h="45000" id="6" name="품질_대사_결과" w="50000" x="0" y="55000" />
+          <zone h="45000" id="7" name="품질_종가_일치율" w="50000" x="50000" y="55000" />
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows source-height="30">
+    <window class="dashboard" maximized="true" name="생존 편향 분석">
+      <viewpoints>
+        <viewpoint name="생존_평균수익률">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="생존_중앙수익률">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="생존_편향">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="생존_상장폐지">
+          <zoom type="entire-view" />
+        </viewpoint>
+      </viewpoints>
+      <active id="-1" />
+      <device-preview>
+        <device is-portrait="true" name="Generic Phone" type="Phone" />
+      </device-preview>
+    </window>
+    <window class="dashboard" name="변동성 예측 평가">
+      <viewpoints>
+        <viewpoint name="변동성_RMSE_월별">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="변동성_MAE_월별">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="변동성_개선율_월별">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="변동성_개선율_분위별">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="변동성_RMSE_분위별">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="변동성_MAE_분위별">
+          <zoom type="entire-view" />
+        </viewpoint>
+      </viewpoints>
+      <active id="-1" />
+      <device-preview>
+        <device is-portrait="true" name="Generic Phone" type="Phone" />
+      </device-preview>
+    </window>
+    <window class="dashboard" name="데이터 품질">
+      <viewpoints>
+        <viewpoint name="품질_작업_성공률">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="품질_작업_시간">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="품질_대사_결과">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="품질_종가_일치율">
+          <zoom type="entire-view" />
+        </viewpoint>
+      </viewpoints>
+      <active id="-1" />
+      <device-preview>
+        <device is-portrait="true" name="Generic Phone" type="Phone" />
+      </device-preview>
+    </window>
+    <window class="worksheet" hidden="true" name="생존_평균수익률">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="생존_중앙수익률">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="생존_편향">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="생존_상장폐지">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="변동성_RMSE_월별">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="변동성_MAE_월별">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="변동성_개선율_월별">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="변동성_개선율_분위별">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="변동성_RMSE_분위별">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="변동성_MAE_분위별">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="품질_작업_성공률">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="품질_작업_시간">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="품질_대사_결과">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+    <window class="worksheet" hidden="true" name="품질_종가_일치율">
+      <cards>
+        <edge name="left">
+          <strip size="160">
+            <card type="pages" />
+            <card type="filters" />
+            <card type="marks" />
+          </strip>
+        </edge>
+        <edge name="top">
+          <strip size="2147483647">
+            <card type="columns" />
+          </strip>
+          <strip size="2147483647">
+            <card type="rows" />
+          </strip>
+          <strip size="31">
+            <card type="title" />
+          </strip>
+        </edge>
+      </cards>
+    </window>
+  </windows>
+</workbook>

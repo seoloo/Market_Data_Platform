@@ -45,6 +45,17 @@ Silver, Gold 표를 DuckDB 로 읽어(Spark 없이) HTML 한 장으로 — `pyth
 
 ![상태 화면 — 국내 주식](docs/assets/status_page_kr.png)
 
+## Tableau 대시보드
+
+DuckDB 로 Gold 를 읽어 **연도, 월, 구간, 작업 단위 집계**만 CSV 로 내보내고(`python -m mdp.bi.tableau_export`), 통합 문서(`.twb`)를
+스크립트로 만든다. 종목별 가격, 거래량, 종목 코드가 행마다 드러나는 표는 넣지 않는다. 파일 만드는 순서, 게시 순서는
+[tableau/README.md](tableau/README.md), 결정은 [ADR 0015](docs/adr/0015-tableau-dashboards-aggregates-only.md).
+공개 링크: 게시 후 추가.
+
+| 생존 편향 분석 | 변동성 예측 평가 | 데이터 품질 |
+|---|---|---|
+| ![생존 편향 분석](docs/assets/tableau_survivorship.png) | ![변동성 예측 평가](docs/assets/tableau_vol_eval.png) | ![데이터 품질](docs/assets/tableau_quality.png) |
+
 ## 이 프로젝트에서 푼 문제
 
 **1. 체결 이력을 주지 않는 원천에서 '맞다' 를 어떻게 증명하나** — '과거 체결 파일 = 정답' 이 없다.
@@ -111,7 +122,7 @@ flowchart LR
 
 ## 설계 결정
 
-결정마다 맥락, 다른 안, 치르는 값, 잰 근거를 [결정 기록(ADR) 14 개](docs/adr/README.md)로 남겼다.
+결정마다 맥락, 다른 안, 치르는 값, 잰 근거를 [결정 기록(ADR) 15 개](docs/adr/README.md)로 남겼다.
 
 | 결정 | 한 줄 근거 |
 |---|---|
@@ -129,6 +140,7 @@ flowchart LR
 | [공개 시연은 합성 데이터 + 정답지](docs/adr/0011-synthetic-sample.md) | 감사가 일하는 것을 숫자로 보여 준다 |
 | [조회 API 는 FastAPI, 읽기 전용, 계보를 싣는다](docs/adr/0013-fastapi-read-api.md) | 일봉 753 줄 SHA-256, 분봉 298,736 봉이 직접 센 값과 같다 |
 | [변동성 예측: MLflow 로 기록, 기준을 넘은 모델만 운영](docs/adr/0014-ml-vol-forecast-mlflow.md) | 시험 RMSE 모델 0.2338, EWMA 0.2549, 직전 20일 0.2763, 동률 모델은 승격 거절 |
+| [Tableau 대시보드: 집계만 공개, 생성 스크립트](docs/adr/0015-tableau-dashboards-aggregates-only.md) | CSV 9 개 307 줄, 파이썬 정답지와 395 건 대조 모두 같음, 종목별 가격, 거래량, 종목 코드 행은 넣지 않음 |
 
 ## 진짜 데이터로 돌리기
 
@@ -206,9 +218,11 @@ src/mdp/           데이터 파이프라인 (이 프로젝트의 본체)
   stream/ reconcile/                  실시간 체결 Kafka 스트림, 장 마감 뒤 대사
   query/ bench/ reprocess/            DuckDB 검산, 벤치마크, 재처리
   orchestrate/ runlog/ ui/ sample/    Airflow 도우미, 실행 기록, 상태 화면, 키 없는 시연
+  bi/                                 Tableau 용 집계 CSV 내보내기, 통합 문서 생성, 업로드용 묶음
   spark/                              Spark 세션, Docker 로 Spark 명령 돌리기
 airflow/dags/      국내 주식 매일 DAG
 docker/            Spark + Delta 이미지, Airflow 이미지
+tableau/           Tableau 통합 문서(.twb) 와 게시 안내 (CSV, .twbx 는 커밋하지 않음)
 manifests/bronze/  받은 원천 파일의 체크섬 목록 (데이터 대신 커밋)
 tests/mdp/         파이프라인 시험 (spark/ 는 컨테이너 안)
 docs/              단계 기록, 결정 기록(adr/), 그림 원본, 발견 기록
@@ -227,7 +241,7 @@ docs/              단계 기록, 결정 기록(adr/), 그림 원본, 발견 기
 - **생존 편향**: 폐지 직전 마지막 종가로 셈해 실제 손실보다 덜 나쁘게 잡힌다(아래쪽 어림), 배당 없음, 단순 평균.
 - **키**: 국내 주식은 한국투자증권 키가 있어야 받는다. 이번 결과는 실전 키를 조회 전용으로 썼다(모의투자 키로 각 조회가
   되는지는 확인 필요).
-- **데이터 재배포**: 데이터 파일은 커밋하지 않는다(받는 코드와 체크섬 목록만). 한국투자증권 자료의 재배포 조건은
+- **데이터 재배포**: 데이터 파일은 커밋하지 않는다(받는 코드와 체크섬 목록만). Tableau Public 에는 집계만 올리는 설계이며, 집계도 재배포에 해당하는지는 **확인 필요**. 한국투자증권 자료의 재배포 조건은
   **확인 필요** — 확인 전까지 받은 데이터와 그 가공물을 공개하지 않는다.
 
 ## 문서
@@ -240,4 +254,5 @@ docs/              단계 기록, 결정 기록(adr/), 그림 원본, 발견 기
 | 국내 주식 실시간 — 웹소켓 → Kafka → 스트림 1분봉 → 대사 | [KIS_STREAM](docs/KIS_STREAM.md) |
 | 재처리, 벤치마크, 매일 자동화 | [REPROCESSING](docs/REPROCESSING.md), [BENCHMARK](docs/BENCHMARK.md), [AIRFLOW](docs/AIRFLOW.md) |
 | 키 없는 시연, 상태 화면 | [SAMPLE](docs/SAMPLE.md), [STATUS_PAGE](docs/STATUS_PAGE.md) |
+| Tableau 대시보드 3 개, 게시 순서 | [tableau/README.md](tableau/README.md) |
 | 결정 기록, 단계별 진행, 코드 지도 | [adr/](docs/adr/README.md), [ROADMAP](docs/ROADMAP.md), [CODE_MAP](docs/CODE_MAP.md) |
