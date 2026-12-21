@@ -42,3 +42,8 @@ build/
 .DS_Store
 Thumbs.db
 research_notes/
+
+# --- Tableau (ADR 0015): 집계 CSV 는 data/ 규칙으로 이미 제외, 업로드용 묶음은 올리지 않는다 ---
+tableau/dist/
+*.twbx
+*.hyper
