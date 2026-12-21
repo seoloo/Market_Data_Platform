@@ -98,6 +98,7 @@ git 이력에만 있다.
 | E-2 | ML 파이프라인 — Gold 로 학습(Airflow) → MLflow 에 실험 기록, 모델 등록 → 기준을 넘은 모델만 운영으로 → E-1 API 가 예측을 내준다. 주제는 종목별 향후 20 거래일 실현 변동성(방향 예측 제외) | ✅ 2026-12-20 [ADR 0014](adr/0014-ml-vol-forecast-mlflow.md), [ML](ML.md), 그림 [6](diagrams/06_e2_ml_flow.png), [7](diagrams/07_e2_architecture.png) — 특징 표 3,480,030 줄(DuckDB 재계산과 같음), 시험 RMSE 모델 0.2338, EWMA 0.2549, 직전 20일 0.2763, 같은 입력으로 다시 학습한 지표 완전히 같음, 동률 모델은 승격 거절, MLflow를 끄면 예측 경로만 503 |
 | E-3 | 배포 — 이 PC 의 작은 k8s(kind 또는 minikube)에 API, MLflow 를 올리고, 가능하면 Airflow 는 Helm 으로. Spark 는 Docker 에 둔다(PC 자원, ADR 0007) | ⬜ 계획 |
 | E-4 | 감시 — Prometheus 로 API 응답 시간, 파이프라인 실패, Kafka 지연(lag)을 모으고 Grafana 화면으로 | ⬜ 계획 |
+| E-5 | Tableau 대시보드 — 생존 편향, 변동성 예측 평가, 데이터 품질 세 장. 종목별 가격, 거래량 없이 연, 월, 분위, 작업 단위 집계 CSV 만, 통합 문서는 생성 스크립트로 | 🔶 2026-12-21 [ADR 0015](adr/0015-tableau-dashboards-aggregates-only.md), [Tableau](../tableau/README.md) — 정답지 대조 395 건 모두 같음, 시험 RMSE 0.2338, 0.2549, 0.2763 이 ADR 0014 와 같음. Tableau Public 게시는 사용자가 직접(게시 전) |
 
 - 순서는 E-1 → E-2 → E-3 → E-4. 앞 단계의 증거가 나온 뒤 다음으로 간다.
 - 매매 신호, 전략은 만들지 않는다 — E-2 의 예측은 분석용이고, 주문으로 이어지는 경로는 없다(절대 규칙 1).

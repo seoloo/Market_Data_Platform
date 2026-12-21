@@ -34,19 +34,20 @@ sample ─▶ 키 없는 합성 시장, 가짜 원천으로 위 전체를 한 �
 | `ui/` | 상태 화면 — 레이크, 실행 기록, 대사를 HTML 한 장으로 (읽기만) | 호스트, Airflow | [STATUS_PAGE](STATUS_PAGE.md) |
 | `api/` | 조회 API (E-1) — FastAPI 읽기 전용: 일봉, 분봉, 실행 기록, 변동성 예측 (`app` 경로, `schemas` 응답 모양, `store` 읽는 쪽 약속, `pg` PostgreSQL, `lake` DuckDB+Delta, `predict` 특징 표 + 별칭 champion 모델) | 호스트, 컨테이너(프로필 `api`) | [API](API.md), [ADR 0013](adr/0013-fastapi-read-api.md) |
 | `ml/` | 변동성 예측 학습 (E-2) — 특징 표 읽기 `data`, 날짜 분할 `split`, 기준 모델 `baselines`, 지표 `metrics`, 학습, 평가 `fit`, 승격 판정 `promote`, MLflow `tracking`, 명령 `train`, 학습 건너뛰기 `version`, 열 이름 상수 `schema` | 컨테이너(이미지 `mdp-ml`), 호스트 | [ML](ML.md), [ADR 0014](adr/0014-ml-vol-forecast-mlflow.md) |
+| `bi/` | Tableau 대시보드 (E-5) — 집계 CSV 내보내기와 정답지 대조 `tableau_export`, 계산 필드 식 `formulas`, 변동성 평가 집계 `vol_eval`, 통합 문서 생성 `workbook`, 업로드용 `.twbx` 묶기 `package` | 호스트(생존 편향, 품질), 컨테이너 `tableau-export`(변동성 평가 포함) | [Tableau](../tableau/README.md), [ADR 0015](adr/0015-tableau-dashboards-aggregates-only.md) |
 | `runlog/` | 실행 기록(PostgreSQL), 마이그레이션 SQL (체크섬으로 지킴) | 어디서나 | — |
 | `spark/` | Delta 를 켠 로컬 Spark 세션, 표 경로 (`session`), 호스트에서 Spark 명령 돌리기 (`docker`) | 컨테이너, 호스트 | — |
 
 층 경계(import-linter 계약, `pyproject.toml`): 접속 창구 `kis` 는 레이크 층을 import 하지 않는다. 읽는 층
 (`query`, `ui`, `serve`)은 Spark 로 쓰는 층(`silver`, `gold`, `stream`, `reconcile`)을 import 하지 않는다.
 조회 API `api` 는 더 엄격하다 — `spark`, `bronze`, `silver`, `gold` 를 (다른 모듈을 거쳐서도) import 하지 않고, 학습 `ml` 도
-import 하지 않는다(열 이름 상수 `ml.schema` 만 예외). 학습 `ml` 은 `spark`, `bronze`, `silver`, `gold` 를 import 하지 않는다.
+import 하지 않는다(열 이름 상수 `ml.schema` 만 예외). 학습 `ml` 은 `spark`, `bronze`, `silver`, `gold` 를 import 하지 않는다. Tableau `bi` 는 `spark`, `bronze`, `silver`, `gold`, `stream`, `reconcile`, `kis`, `api` 를 import 하지 않는다(Gold 는 DuckDB 로 읽는다).
 
 ## 그 밖
 
 | 위치 | 무엇 |
 |---|---|
-| [`docker-compose.yml`](../docker-compose.yml) | 프로필 `db`(PostgreSQL), `spark`, `stream`(Kafka, 실시간 받기), `airflow`, `api`(조회 API), `ml`(MLflow 서버, 학습) |
+| [`docker-compose.yml`](../docker-compose.yml) | 프로필 `db`(PostgreSQL), `spark`, `stream`(Kafka, 실시간 받기), `airflow`, `api`(조회 API), `ml`(MLflow 서버, 학습, Tableau 내보내기 `tableau-export`) |
 | [`docker/spark`](../docker/spark/Dockerfile), [`docker/airflow`](../docker/airflow/Dockerfile), [`docker/api`](../docker/api/Dockerfile), [`docker/ml`](../docker/ml/Dockerfile) | Spark 4.0.1 + Delta 4.0.1 이미지, Airflow 3.1.7 이미지, 조회 API 이미지(Spark 없음), MLflow 서버, 학습 이미지 |
 | [`airflow/dags/mdp_kr_daily.py`](../airflow/dags/mdp_kr_daily.py), [`mdp_ml_weekly.py`](../airflow/dags/mdp_ml_weekly.py) | 국내 주식 매일 DAG (평일 20:30), 변동성 예측 주간 학습 DAG (토요일 06:00) |
 | [`manifests/bronze/`](../manifests/bronze) | 받은 원천 파일의 체크섬 목록 (데이터 대신 커밋) |
