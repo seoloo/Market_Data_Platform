@@ -142,6 +142,25 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  # Tableau 대시보드용 집계 CSV(ADR 0015) — 같은 이미지(mdp-ml)로 champion 평가를 다시 셈하고 Gold, 실행 기록을 읽는다.
+  # 종목별 가격, 거래량은 쓰지 않고 연, 월, 분위, 작업 단위 합계만 ./tableau/data(Git 밖)에 쓴다. 레이크는 읽기만.
+  tableau-export:
+    image: mdp-ml:0.1.0
+    profiles: ["ml"]
+    depends_on:
+      - mlflow
+    command: ["python", "-m", "mdp.bi.tableau_export", "--out", "/out"]
+    environment:
+      MDP_LAKE_ROOT: /lake
+      MDP_MLFLOW_URI: http://mlflow:5000
+      MDP_PG_DSN: ${MDP_PG_DSN_CONTAINER:-postgresql://mdp:mdp_local_only@host.docker.internal:56432/mdp}
+    volumes:
+      - ./src:/app/src:ro
+      - ${MDP_LAKE_ROOT:-./data/lake}:/lake:ro
+      - ./tableau/data:/out
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   # Airflow 자체 기록(DAG 실행, 작업 상태)을 담을 DB 'airflow' 를 같은 PostgreSQL 에 만든다(이미 있으면 그대로).
   airflow-db-init:
     image: postgres:17.6
