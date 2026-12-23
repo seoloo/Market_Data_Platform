@@ -50,7 +50,7 @@ Silver, Gold 표를 DuckDB 로 읽어(Spark 없이) HTML 한 장으로 — `pyth
 DuckDB 로 Gold 를 읽어 **연도, 월, 구간, 작업 단위 집계**만 CSV 로 내보내고(`python -m mdp.bi.tableau_export`), 통합 문서(`.twb`)를
 스크립트로 만든다. 종목별 가격, 거래량, 종목 코드가 행마다 드러나는 표는 넣지 않는다. 파일 만드는 순서, 게시 순서는
 [tableau/README.md](tableau/README.md), 결정은 [ADR 0015](docs/adr/0015-tableau-dashboards-aggregates-only.md).
-공개 링크: 게시 후 추가.
+공개 링크(Tableau Public): [생존 편향 분석](https://public.tableau.com/app/profile/.24261540/viz/MDPMarketData/sheet0), [변동성 예측 평가](https://public.tableau.com/app/profile/.24261540/viz/MDPMarketData/sheet1), [데이터 품질](https://public.tableau.com/app/profile/.24261540/viz/MDPMarketData/sheet2).
 
 | 생존 편향 분석 | 변동성 예측 평가 | 데이터 품질 |
 |---|---|---|
