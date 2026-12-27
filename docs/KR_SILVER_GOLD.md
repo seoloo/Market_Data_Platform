@@ -85,7 +85,9 @@ Silver 는 읽기 전에 Bronze 페이지마다 완료 표시의 SHA-256 을 맞
 ## 다른 엔진으로 검산 — DuckDB (2026-12-19)
 
 ```bash
-python -m mdp.query.check_kr        # 호스트, Spark 없이 — 0.47 초
+python -m mdp.query.check_kr                 # 호스트, Spark 없이 — 0.47 초
+python -m mdp.query.check_kr --layer silver  # Gold 를 다시 만들기 전 (불변 조건, 날 감사, 달력)
+python -m mdp.query.check_kr --layer gold    # Gold 를 다시 만든 뒤 (Gold 재계산)
 ```
 
 Spark 가 만든 표를 **DuckDB SQL 로 처음부터 다시 계산**해 칸마다 맞댄다(ADR 0003). 같은 정의를 두 엔진,
@@ -127,7 +129,8 @@ BI, 대시보드, SQL 분석이 읽을 수 있게 Gold 하루 봉(`gold/kr_daily
 16:30 에 닫은 날, 마감 봉이 15:32 에 온 날, 마감 봉 없는 날, 장 후 봉, 시장 전체 30 분 빔(1 분 어긋남 포함), 한 종목만 빔, 10:00 개장,
 달력 단위 경계, 매매 정지 날(거래량 0), 50:1 분할, ETF 반올림 흔들림, 대조 결과 다섯 가지,
 시장 전체 기준 분(재처리 규칙 값), 빈 Bronze 에서 멈춤. 검산은 호스트 시험
-`tests/mdp/test_query_check_kr.py` 가 '한 칸만 달라도 실패하고 그 칸 이름을 댄다' 를 본다.
+`tests/mdp/test_query_check_kr.py` 가 '한 칸만 달라도 실패하고 그 칸 이름을 댄다', '새 날이 Silver 까지만
+들어와도 Silver 검산은 합격한다' 를 본다.
 
 ## 확인 필요
 

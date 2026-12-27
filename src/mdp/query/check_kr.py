@@ -3,7 +3,9 @@
 언제 쓰나: Silver, Gold(:mod:`mdp.silver.kr_stocks`, :mod:`mdp.gold.kr_stocks`)를 만든 뒤,
            호스트에서::
 
-    python -m mdp.query.check_kr
+    python -m mdp.query.check_kr                 # 전부
+    python -m mdp.query.check_kr --layer silver  # Gold 를 다시 만들기 전 (Gold 를 읽지 않음)
+    python -m mdp.query.check_kr --layer gold    # Gold 를 다시 만든 뒤
 
 읽고 쓰는 것: ``silver/kr_minute_bars``, ``silver/kr_minute_gaps``,
               ``silver/kr_minute_audit_daily``, ``silver/kr_trading_calendar``,
@@ -19,6 +21,10 @@
    (``result``)을 SQL 로 다시 만들어 ``kr_daily_from_minutes`` 와 칸마다 같은지 본다.
 4. **달력 대조 (참고)** — 휴장일 달력이 '쉬는 날' 인데 분봉이 있는 종목, 날 수.
 
+``--layer silver`` 는 1, 2, 4, ``--layer gold`` 는 3 만 본다.
+[이유] 새 날이 Silver 까지만 들어온 때에는 Gold 가 아직 전날까지라 3 이 어긋나는 것이 정상이다.
+       매일 DAG 는 Gold 를 만들기 전에 Silver 만, 만든 뒤에 Gold 를 검산한다(docs/AIRFLOW.md).
+
 [이유] 같은 계산을 **다른 엔진**(Spark ↔ DuckDB)으로 한 번 더 하면, 한쪽 엔진, 한쪽 코드의 실수가
        드러난다(ADR 0003). 가격은 decimal 이라 두 엔진의 값이 소수점까지 같아야 한다.
 """
@@ -30,7 +36,7 @@ import os
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, Literal, get_args
 
 from mdp.logs import log_json, setup_cli_logging
 from mdp.query.duck import connect, delta_source
@@ -41,7 +47,17 @@ if TYPE_CHECKING:
 
 __all__ = ["CheckResult", "main", "run_checks"]
 
+Scope = Literal["all", "silver", "gold"]
+"""검산 범위 — ``silver`` 는 Gold 표를 읽지 않는다."""
 SESSIONS: Final = ("regular", "closing_auction", "after_hours")
+SILVER_VIEWS: Final = (
+    ("silver", "kr_minute_bars", "m"),
+    ("silver", "kr_minute_gaps", "g"),
+    ("silver", "kr_minute_audit_daily", "a"),
+    ("silver", "kr_trading_calendar", "cal"),
+    ("silver", "kr_daily_bars", "d"),
+)
+GOLD_VIEWS: Final = (("gold", "kr_daily_from_minutes", "gd"),)
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,16 +69,11 @@ class CheckResult:
     detail: dict[str, object]
 
 
-def _views(con: duckdb.DuckDBPyConnection) -> None:
-    """[쓰임] 검산에 쓰는 표를 짧은 이름의 뷰로 (최신 버전)."""
-    for layer, name, view in (
-        ("silver", "kr_minute_bars", "m"),
-        ("silver", "kr_minute_gaps", "g"),
-        ("silver", "kr_minute_audit_daily", "a"),
-        ("silver", "kr_trading_calendar", "cal"),
-        ("silver", "kr_daily_bars", "d"),
-        ("gold", "kr_daily_from_minutes", "gd"),
-    ):
+def _views(con: duckdb.DuckDBPyConnection, scope: Scope) -> None:
+    """[쓰임] 검산에 쓰는 표를 짧은 이름의 뷰로 (최신 버전).
+    [이유] ``silver`` 범위는 Gold 를 건드리지 않는다 — 처음 실행에는 Gold 표가 아직 없다."""
+    views = SILVER_VIEWS if scope == "silver" else SILVER_VIEWS + GOLD_VIEWS
+    for layer, name, view in views:
         con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM {delta_source(layer, name)}")
 
 
@@ -269,27 +280,35 @@ def _calendar(con: duckdb.DuckDBPyConnection) -> CheckResult:
     return CheckResult("calendar", None, detail)
 
 
-def run_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
-    """[쓰임] 네 묶음을 차례로 — 결과 목록."""
-    _views(con)
-    return [_invariants(con), _audit_recount(con), _gold_recount(con), _calendar(con)]
+def run_checks(con: duckdb.DuckDBPyConnection, scope: Scope = "all") -> list[CheckResult]:
+    """[쓰임] 범위에 든 묶음을 차례로 — 결과 목록."""
+    _views(con, scope)
+    results: list[CheckResult] = []
+    if scope != "gold":
+        results += [_invariants(con), _audit_recount(con)]
+    if scope != "silver":
+        results.append(_gold_recount(con))
+    if scope != "gold":
+        results.append(_calendar(con))
+    return results
 
 
-def _run(recorder: RunRecorder) -> bool:
+def _run(recorder: RunRecorder, scope: Scope) -> bool:
     """[쓰임] 검산을 돌리고 결과를 로그, 실행 기록에 남긴다. 모두 합격이면 True."""
-    with record_run(recorder, "query.check_kr", {}) as run:
+    with record_run(recorder, "query.check_kr", {"layer": scope}) as run:
         started = time.perf_counter()
         con = connect()
         try:
-            results = run_checks(con)
+            results = run_checks(con, scope)
         finally:
             con.close()
         for result in results:
             log_json(event="check", name=result.name, passed=result.passed, **result.detail)
         passed = all(r.passed is not False for r in results)
         elapsed_s = round(time.perf_counter() - started, 2)
-        run.add(Artifact("query/check_kr", "gold", "passed" if passed else "failed"))
-        log_json(event="summary", passed=passed, elapsed_s=elapsed_s)
+        checked = "silver" if scope == "silver" else "gold"
+        run.add(Artifact("query/check_kr", checked, "passed" if passed else "failed"))
+        log_json(event="summary", layer=scope, passed=passed, elapsed_s=elapsed_s)
     return passed
 
 
@@ -297,14 +316,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     """[쓰임] 명령줄 — 모두 합격이면 종료 코드 0, 하나라도 실패면 1."""
     setup_cli_logging()
     parser = argparse.ArgumentParser(prog="python -m mdp.query.check_kr")
+    parser.add_argument("--layer", choices=get_args(Scope), default="all", help="검산 범위")
     parser.add_argument("--pg-dsn", default=os.environ.get("MDP_PG_DSN"))
     args = parser.parse_args(argv)
     if args.pg_dsn:
         with PostgresRecorder(args.pg_dsn) as recorder:
-            passed = _run(recorder)
+            passed = _run(recorder, args.layer)
     else:
         log_json(event="runlog_off", reason="MDP_PG_DSN 없음 — 실행 기록 없이")
-        passed = _run(NullRecorder())
+        passed = _run(NullRecorder(), args.layer)
     return 0 if passed else 1
 
 
