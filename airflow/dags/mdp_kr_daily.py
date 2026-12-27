@@ -1,5 +1,5 @@
-"""MDP 국내 주식 매일 — 그날 받기 → Silver → DuckDB 검산 → Gold → 스트림 봉, 대사, 복사 →
-상태 화면 (K-6).
+"""MDP 국내 주식 매일 — 그날 받기 → Silver → Silver 검산 → Gold → Gold 검산 → 스트림 봉, 대사,
+복사 → 상태 화면 (K-6).
 
 언제 도나:
 - 예약: 평일 20:30 (한국 시각) — 장 후 시간외(~ 20:00)까지 끝난 뒤 그날을 돌린다.
@@ -15,13 +15,16 @@
 |---|---|---|
 | ``bronze_holiday``, ``_daily``, ``_minute`` | Airflow 안 | ``bronze.kis --start D --end D`` |
 | ``silver``, ``gold`` | Spark 컨테이너 | Bronze 전체로 표를 다시 만든다 |
-| ``check`` | Airflow 안 | DuckDB 검산 (실패하면 멈춤) |
+| ``check_silver`` | Airflow 안 | DuckDB 로 Silver 검산 (실패하면 Gold 를 만들지 않음) |
+| ``check_gold`` | Airflow 안 | DuckDB 로 Gold 재계산 (실패하면 대사, 복사로 가지 않음) |
 | ``stream`` | Spark, compose 네트워크 | ``stream.kis_bars --finalize-date D`` (available-now) |
 | ``reconcile`` | Spark 컨테이너 | ``reconcile.kis_daily --date D`` (스트림 봉 ↔ 배치 분봉) |
 | ``serve`` | Airflow 안 | Gold → PostgreSQL 복사, 체크섬 |
 | ``report`` | Airflow 안 | ``ui.report`` (상태 화면) |
 
-[이유] 받기는 아직 받을 수 없는 단위가 있으면 종료 코드 2 로 실패해 30 분마다 다시 시도한다.
+[이유] 검산을 둘로 나눈 것: Silver 를 새로 만든 직후의 Gold 는 아직 전날까지라, 이때 Gold 까지
+       맞대면 새 날이 들어올 때마다 실패한다. Silver 는 Gold 를 만들기 전에, Gold 는 만든 뒤에 본다.
+       받기는 아직 받을 수 없는 단위가 있으면 종료 코드 2 로 실패해 30 분마다 다시 시도한다.
        ``fetch`` 가 꺼지면 종료 코드 99 로 '건너뜀' 이 되고, Silver 는 앞 작업이 실패만 아니면 돈다.
        스트림 봉, 대사는 그날 실시간 받기(``kis-capture``)가 돌았을 때만 뜻이 있어 따로 끌 수
        있게 했다 — 꺼도 복사, 상태 화면은 돈다. 스트림 봉은 원문 토픽에서 '그때까지 받은 것' 을
@@ -68,7 +71,7 @@ def _reconcile_wanted(**context: Any) -> bool:
 
 with DAG(
     dag_id="mdp_kr_daily",
-    description="국내 주식 그날 받기 → Silver → 검산 → Gold → 대사, 복사 → 상태 화면",
+    description="국내 주식 그날 받기 → Silver → 검산 → Gold → 검산 → 대사, 복사 → 상태 화면",
     schedule="30 20 * * 1-5",
     start_date=datetime(2026, 12, 21, tzinfo=pendulum.timezone("Asia/Seoul")),
     catchup=False,
@@ -87,8 +90,13 @@ with DAG(
 ) as dag:
     bronze = [_bronze("holiday", symbols=False), _bronze("daily"), _bronze("minute")]
     silver = spark_task("silver", "python -m mdp.silver.kr_stocks", trigger_rule="none_failed")
-    check = BashOperator(task_id="check", bash_command="python -m mdp.query.check_kr")
+    check_silver = BashOperator(
+        task_id="check_silver", bash_command="python -m mdp.query.check_kr --layer silver"
+    )
     gold = spark_task("gold", "python -m mdp.gold.kr_stocks")
+    check_gold = BashOperator(
+        task_id="check_gold", bash_command="python -m mdp.query.check_kr --layer gold"
+    )
     want_reconcile = ShortCircuitOperator(
         task_id="want_reconcile",
         python_callable=_reconcile_wanted,
@@ -106,6 +114,6 @@ with DAG(
         task_id="report", bash_command="python -m mdp.ui.report", trigger_rule="none_failed"
     )
 
-    bronze >> silver >> check >> gold
-    gold >> want_reconcile >> stream >> reconcile >> report
-    gold >> serve >> report
+    bronze >> silver >> check_silver >> gold >> check_gold
+    check_gold >> want_reconcile >> stream >> reconcile >> report
+    check_gold >> serve >> report

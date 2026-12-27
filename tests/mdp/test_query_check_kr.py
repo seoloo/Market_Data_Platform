@@ -8,7 +8,8 @@ import pytest
 
 duckdb = pytest.importorskip("duckdb")
 
-from mdp.query.check_kr import _audit_recount, _gold_recount, _invariants  # noqa: E402
+from mdp.query import check_kr  # noqa: E402
+from mdp.query.check_kr import _audit_recount, _gold_recount, _invariants, run_checks  # noqa: E402
 
 MINUTES = """
 CREATE TABLE m AS SELECT * FROM (VALUES
@@ -81,3 +82,77 @@ def test_broken_bar_and_duplicate_key_are_counted() -> None:
     result = _invariants(con)
     assert result.passed is False
     assert (result.detail["bad_range"], result.detail["duplicate_keys"]) == (1, 1)
+
+
+CALENDAR = """
+CREATE TABLE cal AS SELECT * FROM (VALUES (DATE '2026-10-26', TRUE), (DATE '2026-10-27', TRUE))
+t(trade_date, is_open)
+"""
+NEW_DAY = (
+    """INSERT INTO m VALUES ('005930', DATE '2026-10-27', '090000', 540, 102.00, 104.00, 99.50,
+       103.00, 7, 'regular'), ('005930', DATE '2026-10-27', '153000', 930, 103.00, 103.00, 103.00,
+       103.00, 8, 'closing_auction')""",
+    "INSERT INTO g VALUES ('005930', DATE '2026-10-27', 'intraday', 541, 929, 389, FALSE)",
+    "INSERT INTO a VALUES ('005930', DATE '2026-10-27', 2, 1, 1, 0, '090000', '153000', 1, 389, 0)",
+    "INSERT INTO d VALUES ('005930', DATE '2026-10-27', 'raw', 102.00, 104.00, 99.50, 103.00)",
+)
+"""다음 거래일이 Silver 까지만 들어온 상태 — Gold 는 아직 전날까지."""
+NEW_DAY_GOLD = """INSERT INTO gd VALUES
+  ('005930', DATE '2026-10-27', 102.00, 104.00, 99.50, 103.00, TRUE, 15, 0, 'match_raw')"""
+TABLES = {
+    "kr_minute_bars": "m",
+    "kr_minute_gaps": "g",
+    "kr_minute_audit_daily": "a",
+    "kr_trading_calendar": "cal",
+    "kr_daily_bars": "d",
+    "kr_daily_from_minutes": "gd",
+}
+
+
+def _lake(monkeypatch: pytest.MonkeyPatch, *, new_day: bool = True) -> Any:
+    """작은 표를 '레이크' 스키마에 두고, 검산이 Delta 대신 그 표를 읽게 한다."""
+    con = duckdb.connect()
+    con.execute("CREATE SCHEMA lake")
+    con.execute("SET schema = 'lake'")
+    for sql in (MINUTES, GAPS, AUDIT, DAILY, GOLD, CALENDAR, *(NEW_DAY if new_day else ())):
+        con.execute(sql)
+    con.execute("SET schema = 'main'")
+    monkeypatch.setattr(check_kr, "delta_source", lambda _layer, name: f"lake.{TABLES[name]}")
+    return con
+
+
+def _failed(results: list[check_kr.CheckResult]) -> list[str]:
+    return [r.name for r in results if r.passed is False]
+
+
+def test_new_day_passes_the_silver_check_before_gold_is_rebuilt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    con = _lake(monkeypatch)
+    before = run_checks(con, "silver")
+    assert [r.name for r in before] == ["invariants", "audit_recount", "calendar"]
+    assert _failed(before) == []
+    assert _failed(run_checks(con, "gold")) == ["gold_recount"]  # 아직 전날까지의 Gold
+    con.execute("SET schema = 'lake'")
+    con.execute(NEW_DAY_GOLD)
+    con.execute("SET schema = 'main'")
+    assert _failed(run_checks(con, "gold")) == []
+    assert _failed(run_checks(con)) == []
+
+
+def test_silver_check_runs_when_gold_does_not_exist_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    con = _lake(monkeypatch, new_day=False)
+    con.execute("DROP TABLE lake.gd")
+    assert _failed(run_checks(con, "silver")) == []
+
+
+def test_silver_check_still_stops_a_broken_silver(monkeypatch: pytest.MonkeyPatch) -> None:
+    con = _lake(monkeypatch)
+    con.execute("UPDATE lake.a SET closing_bars = 0 WHERE trade_date = DATE '2026-10-27'")
+    assert _failed(run_checks(con, "silver")) == ["audit_recount"]
+
+
+def test_default_scope_checks_both_layers(monkeypatch: pytest.MonkeyPatch) -> None:
+    results = run_checks(_lake(monkeypatch))
+    assert [r.name for r in results] == ["invariants", "audit_recount", "gold_recount", "calendar"]
+    assert _failed(results) == ["gold_recount"]

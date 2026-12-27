@@ -53,7 +53,7 @@ def daily_from_minutes(minutes: Any, daily: Any, run_id: str) -> Any:
     """[쓰임] 종목, 날마다 분봉(정규장 + 마감 봉)으로 시고저종을 만들고 일봉 원주가, 수정주가와
     맞댄다.
     [이유] 시가 = 첫 정규 봉의 시가, 종가 = 마감 동시호가 봉(없으면 마지막 정규 봉)의 종가. 장 후
-           봉은 일봉 가격에 들어가지 않는다(2026-10-26 확인 — 두 주식 470 일 중 464 일이 이 규칙으로
+           봉은 일봉 가격에 들어가지 않는다(2026-12-27 확인 — 두 주식 470 일이 모두 이 규칙으로
            넷 다 같다)."""
     from pyspark.sql import Window
     from pyspark.sql import functions as F

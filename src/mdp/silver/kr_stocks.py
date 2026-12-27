@@ -14,9 +14,10 @@
 
 장 구간 (분봉 ``session``) — 시각을 못 박지 않고 자료로 정한다(2026-10-26 받은 자료로 확인):
 
-- ``closing_auction``: 오후에 10 분 넘게 빈 뒤 15:30 또는 16:30 에 오는 첫 봉.
+- ``closing_auction``: 오후에 10 분 넘게 빈 뒤 15:30 ~ 15:32 또는 16:30 ~ 16:32 에 오는 첫 봉.
   마감 동시호가(10 분) 동안은 봉이 없고 그 체결이 이 한 봉에 몰린다.
-  늦게 여는 날(예: 2025-11-13)은 16:30 에 닫았다.
+  늦게 여는 날(예: 2025-11-13)은 16:30 에 닫았고, 마감 봉이 15:32 에 온 종목, 날이 7 개 있다
+  (2026-12-27 확인 — 그중 일봉이 있는 6 개는 그 봉의 종가가 일봉 종가와 같다).
 - ``regular``: 그 봉 앞. ``after_hours``: 그 봉 뒤(2026-09-14 부터 16:00 ~ 19:59 봉이 보인다).
 - 마감 봉이 없는 날은 15:30 까지를 ``regular``, 그 뒤를 ``after_hours`` 로 둔다.
 
@@ -43,6 +44,7 @@ from mdp.runlog.recorder import Artifact, NullRecorder, PostgresRecorder, RunRec
 from mdp.spark.session import spark_session, table_path
 
 __all__ = [
+    "CLOSING_DELAY_MAX_MINUTES",
     "CLOSING_TIMES",
     "SilverTables",
     "audit_days",
@@ -62,6 +64,10 @@ CLOSING_TIMES: Final = (15 * 60 + 30, 16 * 60 + 30)
 """마감 동시호가 봉이 올 수 있는 시각(하루 안 분) — 보통 15:30, 늦게 여는 날 16:30."""
 CLOSING_CALL_MINUTES: Final = 10
 """마감 동시호가 시간 — 그 동안 봉이 없다."""
+CLOSING_DELAY_MAX_MINUTES: Final = 2
+"""마감 봉이 :data:`CLOSING_TIMES` 보다 늦게 와도 마감 봉으로 보는 한도(분) — 받은 자료에서 본 늦은
+마감 봉은 모두 2 분 뒤(15:32)다. 한도가 없으면 마감 봉이 빠진 날의 16:00 장 후 봉을 마감 봉으로 잘못
+읽는다. 늦어진 이유(변동성완화장치의 2 분 단일가 연장으로 보임)는 확인 필요."""
 OPEN_MINUTE: Final = 9 * 60
 """정규장 시작 09:00 — 그보다 늦은 첫 봉이면 '늦게 열림' 빈 구간으로 남긴다."""
 MARKET_WIDE_MIN_MINUTES: Final = 10
@@ -226,8 +232,8 @@ def parse_minutes(pages: Any, run_id: str) -> tuple[Any, Any]:
 def label_sessions(minutes: Any) -> Any:
     """[쓰임] 분봉마다 장 구간(``regular``, ``closing_auction``, ``after_hours``)과 앞 봉과의
     간격을 붙인다.
-    [이유] 마감 봉 = 오후에 마감 동시호가(10 분)만큼 빈 뒤 15:30, 16:30 에 오는 첫 봉.
-           시각만으로 정하면 16:30 에 닫은 날을 틀린다."""
+    [이유] 마감 봉 = 오후에 마감 동시호가(10 분)만큼 빈 뒤 15:30, 16:30 부터 2 분 안에 오는 첫 봉.
+           시각만으로 정하면 16:30 에 닫은 날과 마감 봉이 15:32 에 온 날을 틀린다."""
     from pyspark.sql import Window
     from pyspark.sql import functions as F
 
@@ -235,9 +241,12 @@ def label_sessions(minutes: Any) -> Any:
     ordered = day.orderBy("minute_of_day")
     gap_before = F.col("minute_of_day") - F.lag("minute_of_day").over(ordered)
     labelled = minutes.withColumn("gap_before", gap_before)
-    is_closing = F.col("minute_of_day").isin(*CLOSING_TIMES) & (
-        F.col("gap_before") >= CLOSING_CALL_MINUTES
-    )
+    in_closing_window = F.lit(False)
+    for closing in CLOSING_TIMES:
+        in_closing_window = in_closing_window | F.col("minute_of_day").between(
+            closing, closing + CLOSING_DELAY_MAX_MINUTES
+        )
+    is_closing = in_closing_window & (F.col("gap_before") >= CLOSING_CALL_MINUTES)
     labelled = labelled.withColumn(
         "closing_minute", F.min(F.when(is_closing, F.col("minute_of_day"))).over(day)
     )

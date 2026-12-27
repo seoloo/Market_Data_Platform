@@ -16,17 +16,18 @@
 
 ```text
 bronze_holiday ─┐
-bronze_daily   ─┼─▶ silver ─▶ check ─▶ gold ─┬─▶ want_reconcile ─▶ reconcile ─┐
-bronze_minute  ─┘   (Spark)   (DuckDB)  (Spark) └─▶ serve ───────────────────────┴─▶ report
-                                       (want_reconcile 뒤: stream ─▶ reconcile)
+bronze_daily   ─┼─▶ silver ─▶ check_silver ─▶ gold ─▶ check_gold ─┬─▶ want_reconcile ─▶ reconcile ─┐
+bronze_minute  ─┘   (Spark)     (DuckDB)     (Spark)   (DuckDB)   └─▶ serve ───────────────────────┴─▶ report
+                                                (want_reconcile 뒤: stream ─▶ reconcile)
 ```
 
 | 작업 | 어디서 | 명령 |
 |---|---|---|
 | `bronze_holiday`, `bronze_daily`, `bronze_minute` | Airflow 컨테이너 | `python -m mdp.bronze.kis --kind … --start D --end D --require-all` |
 | `silver` | Spark 컨테이너 (DockerOperator) | `python -m mdp.silver.kr_stocks` |
-| `check` | Airflow 컨테이너 | `python -m mdp.query.check_kr` — 실패하면 아래로 가지 않음 |
+| `check_silver` | Airflow 컨테이너 | `python -m mdp.query.check_kr --layer silver` — 실패하면 Gold 를 만들지 않음 |
 | `gold` | Spark 컨테이너 | `python -m mdp.gold.kr_stocks` |
+| `check_gold` | Airflow 컨테이너 | `python -m mdp.query.check_kr --layer gold` — 실패하면 대사, 복사로 가지 않음 |
 | `want_reconcile` → `stream` | Spark, compose 네트워크 | `python -m mdp.stream.kis_bars --trigger available-now --finalize-date D` |
 | `reconcile` | Spark 컨테이너 | `python -m mdp.reconcile.kis_daily --date D` (스트림 봉 ↔ 배치 분봉) |
 | `serve` | Airflow 컨테이너 | `python -m mdp.serve.kr_daily` (PostgreSQL 복사, 체크섬) |
@@ -60,7 +61,7 @@ bronze_minute  ─┘   (Spark)   (DuckDB)  (Spark) └─▶ serve ────
 | `fetch` | 받기 세 작업이 종료 코드 99 로 '건너뜀', Silver 는 실패만 없으면 돈다(`none_failed`) | 이미 받은 날 다시 만들기, 키 없이 시연 |
 | `reconcile` | `want_reconcile` 이 스트림 봉, 대사만 건너뛰게 한다. 복사, 상태 화면은 돈다 | 그날 스트림(`kis-capture` → `stream.kis_bars`)을 안 돌린 날 |
 
-## 돌려 본 것
+## 돌려 본 것 (2026-12-19, 검산을 나누기 전)
 
 ```bash
 export MDP_BRONZE_ROOT=F:/mdp/bronze
@@ -84,6 +85,29 @@ DAG 가 다시 만든 표(각 버전 3)를 바로 앞 버전(손으로 만든 �
 - **실행 날짜를 시작일 뒤로 준 이유**: DAG 시작일(2026-12-21)보다 앞선 실행 날짜로 `dags test` 를 하면
   Airflow 가 작업을 하나도 만들지 않고 '성공' 으로 끝낸다(처음 시도에서 겪음). 그래서 실행 날짜는 시작일 뒤로
   두고, 돌릴 날은 매개변수 `day` 로 준다.
+
+## 고친 것 — 새 날이 들어오면 검산에서 멈추던 순서 (2026-12-27)
+
+- **문제**: Silver 다음의 `check` 하나가 Gold 재계산까지 맞댔다. 새 날이 Silver 까지 들어온 때 Gold 는 아직
+  전날까지라, 새 날마다 검산이 실패하고 Gold 를 만들지 못한다. Gold 표가 없는 첫 실행도 같은 이유로 멈춘다.
+- **왜 몰랐나**: 위 2026-12-19 실행은 이미 Gold 까지 만든 날을 다시 돌린 것이라 두 표의 날이 처음부터 같았다.
+- **재현**: 레이크 사본의 Gold 에서 마지막 날(2026-10-26, 3 줄)을 지우고 고치기 전 검산을 돌리면
+  `gold_recount` 가 753 줄 대 750 줄로 실패했다.
+- **고침**: 검산에 `--layer` 를 두고 Silver 는 Gold 를 만들기 전에, Gold 는 만든 뒤에 본다. 옵션이 없으면 예전처럼
+  둘 다 본다(손으로 돌릴 때, 샘플 시연).
+- **확인**: 같은 사본, 따로 만든 임시 DB 에서 위와 같은 명령으로 DAG 를 끝까지 돌렸다. 새 원본을 받은 것이 아니라
+  받아 둔 원본으로 '새 날이 들어온 상태' 를 만든 것이다.
+
+| 작업 | 결과 | 걸린 시간 |
+|---|---|---:|
+| silver | 성공 | 131 초 |
+| check_silver | 합격 (불변 조건, 날 감사) | 9 초 |
+| gold | 성공 | 28 초 |
+| check_gold | 합격 (753 줄, 다른 칸 0) | 3 초 |
+| serve | 성공 (753 줄, 양쪽 SHA-256 같음) | 4 초 |
+| report | 성공 | 3 초 |
+
+전체 3 분 5 초. 만든 표 8 개는 원래 레이크와 실행 번호(`run_id`)만 빼고 행 단위로 모두 같다.
 
 ## 어려웠던 점 — Spark 컨테이너에 붙일 폴더 경로
 

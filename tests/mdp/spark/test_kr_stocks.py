@@ -125,6 +125,29 @@ def test_sessions_follow_the_closing_call_not_the_clock(spark: Any) -> None:
     assert got[(broken, "1519")] == "regular"
 
 
+def test_delayed_closing_bar_is_the_closing_auction(spark: Any) -> None:
+    """마감 봉이 15:32 에 온 날(실제 7 종목, 날)과, 마감 봉이 빠지고 16:00 장 후 봉만 있는 날."""
+    delayed, late_delayed, dropped = "2026-06-29", "2025-11-13", "2026-09-16"
+    late_times = ["15:32", "15:33", "16:19", "16:32", "17:01"]
+    pages = [
+        ("005930", delayed, 0, [_bar(delayed, t) for t in ["15:18", "15:19", "15:32", "16:00"]]),
+        ("005930", late_delayed, 0, [_bar(late_delayed, t) for t in late_times]),
+        ("005930", dropped, 0, [_bar(dropped, t) for t in ["15:18", "15:19", "15:33", "16:00"]]),
+    ]
+    got = {
+        (str(r["trade_date"]), r["bar_time"][:4]): r["session"]
+        for r in _labelled(spark, pages).collect()
+    }
+    assert got[(delayed, "1519")] == "regular" and got[(delayed, "1532")] == "closing_auction"
+    assert got[(delayed, "1600")] == "after_hours"
+    # 늦게 연 날의 15:32 는 앞이 비지 않은 정규장 봉이다
+    assert got[(late_delayed, "1533")] == "regular"
+    assert got[(late_delayed, "1632")] == "closing_auction"
+    assert got[(late_delayed, "1701")] == "after_hours"
+    # 한도(2 분)를 넘은 봉은 마감 봉으로 보지 않는다
+    assert got[(dropped, "1533")] == "after_hours" and got[(dropped, "1600")] == "after_hours"
+
+
 def test_gaps_mark_market_wide_halts_and_late_opens(spark: Any) -> None:
     day = "2026-03-09"
     stock = _times("09:00", "10:31") + _times("11:02", "11:10")
