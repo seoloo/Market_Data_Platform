@@ -65,6 +65,11 @@ python -m mdp.reprocess.diff --report data/lake/_reports/reprocess/kr-20261219T0
 - 덤으로 확인한 것: 코인 원천을 걷어 내며 공용 함수를 옮긴 코드로 다시 만든 Silver, Gold 가
   바뀐 규칙 밖의 모든 칸에서 이전 결과와 같다 — 리팩토링이 결과를 바꾸지 않았다.
 
+## 실제 규칙 수정에 쓴 예 (2026-12-27)
+
+마감 봉 규칙의 실수를 고친 뒤 같은 명령으로 다시 만들어, 예측한 7 행만 바뀐 것을 확인했다 —
+[발견 기록](findings/2026-12-27-kr-late-closing-bar.md). 위 시장 전체 기준 변경은 시연이고, 이것은 실제 수정이다.
+
 ## 지켜야 할 것
 
 - **재처리 전용 코드를 두지 않는다.** 재처리는 평소의 `mdp.silver.kr_stocks`, `mdp.gold.kr_stocks`
